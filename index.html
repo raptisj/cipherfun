@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CipherFun — Cipher City</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Cipher City 3D scene"></canvas>
+
+      <div id="hud" hidden>
+        <header id="topbar">
+          <div id="mission-title"></div>
+          <div id="mission-objective"></div>
+          <ul id="objectives" aria-label="Mission progress"></ul>
+        </header>
+
+        <div id="dialogue" role="status" aria-live="polite"></div>
+
+        <aside id="inspector" hidden>
+          <div id="inspector-head">
+            <h2 id="inspector-title"></h2>
+            <button id="inspector-close" aria-label="Close inspector">×</button>
+          </div>
+          <div id="inspector-badge" hidden></div>
+          <dl id="inspector-rows"></dl>
+          <p id="inspector-note" hidden></p>
+        </aside>
+
+        <div id="timeline" aria-label="Event timeline">
+          <h2>Timeline</h2>
+          <ol id="timeline-list"></ol>
+        </div>
+
+        <div id="time-controls" role="group" aria-label="Time controls">
+          <button id="btn-play" aria-label="Play or pause">Play</button>
+          <button id="btn-step" aria-label="Step to next event">Step</button>
+          <button id="btn-speed" aria-label="Change speed">1×</button>
+          <button id="btn-restart" aria-label="Restart mission">Restart</button>
+          <button id="btn-menu" aria-label="Back to menu">Menu</button>
+          <span id="sim-time" aria-label="Simulated time">0.0s</span>
+        </div>
+
+        <footer id="action-tray" aria-label="Actions"></footer>
+      </div>
+
+      <div id="start-screen">
+        <div class="menu-panel">
+          <h1>CipherFun</h1>
+          <p class="tagline">Welcome to Cipher City — where secrets travel by courier.</p>
+          <nav id="main-menu">
+            <button id="btn-play-game" class="primary">Play</button>
+            <button id="btn-continue" hidden>Continue</button>
+            <button id="btn-missions">Mission Select</button>
+            <button id="btn-concepts">Concept Lab</button>
+            <button id="btn-sandbox">Sandbox</button>
+            <button id="btn-settings">Settings</button>
+          </nav>
+        </div>
+        <div class="menu-panel" id="mission-list-panel" hidden>
+          <h2>Missions</h2>
+          <ul id="mission-list"></ul>
+          <button id="btn-missions-back">Back</button>
+        </div>
+        <div class="menu-panel" id="concept-panel" hidden>
+          <h2>Concept Lab</h2>
+          <p class="tagline">An interactive 3D encyclopedia — every concept, directly accessible.</p>
+          <ul id="concept-list"></ul>
+          <button id="btn-concepts-back">Back</button>
+        </div>
+        <div class="menu-panel" id="settings-panel" hidden>
+          <h2>Settings</h2>
+          <label><input type="checkbox" id="opt-reduced-motion" /> Reduced motion (calmer camera)</label>
+          <label><input type="checkbox" id="opt-high-contrast" /> High contrast UI</label>
+          <label><input type="checkbox" id="opt-low-quality" /> Low quality (no shadows, for older computers)</label>
+          <label><input type="checkbox" id="opt-tech-inspector" /> Technical inspector (click objects for details)</label>
+          <button id="btn-reset-progress" class="danger">Reset progress</button>
+          <button id="btn-settings-back">Back</button>
+        </div>
+      </div>
+
+      <div id="unsupported" hidden>
+        <div class="menu-panel">
+          <h1>CipherFun</h1>
+          <p>
+            Sorry — this game needs WebGL2, which your browser doesn't support.
+            Please try a recent version of Chrome, Firefox, Edge or Safari.
+          </p>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="menu-panel">CipherFun needs JavaScript enabled to run.</div>
+      </noscript>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

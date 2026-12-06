@@ -1,0 +1,55 @@
+const KEY = 'cryptoquest:v1';
+
+const DEFAULTS = {
+  schemaVersion: 1,
+  completedMissionIds: [],
+  exploredConceptNums: [],
+  lastMissionId: null,
+  settings: {
+    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+    highContrast: false,
+    lowQuality: false,
+    techInspector: true,
+  },
+};
+
+// The game must stay usable when storage is unavailable (private mode, policy).
+function readRaw() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || data.schemaVersion !== 1 || !Array.isArray(data.completedMissionIds)) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export function loadProgress() {
+  const data = readRaw();
+  if (!data) return structuredClone(DEFAULTS);
+  return {
+    ...structuredClone(DEFAULTS),
+    ...data,
+    settings: { ...DEFAULTS.settings, ...(data.settings ?? {}) },
+  };
+}
+
+export function saveProgress(progress) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(progress));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function resetProgress() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* storage unavailable — nothing to clear */
+  }
+  return structuredClone(DEFAULTS);
+}
