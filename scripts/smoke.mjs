@@ -380,9 +380,14 @@ const labSelector = '#concept-list button:has(.c-badge.lab3d)';
 const labCount = await page.locator(labSelector).count();
 console.log(`mounting ${labCount} concept labs…`);
 for (let i = 0; i < labCount; i++) {
+  const num = (await page.locator(labSelector).nth(i).locator('.c-num').innerText()).trim();
   await page.locator(labSelector).nth(i).click();
   await page.locator('#action-tray .model-panel').waitFor({ timeout: 15000 });
-  await page.waitForTimeout(150);
+  const title = await page.locator('#mission-title').innerText();
+  if (!title.startsWith(`Concept #${num} —`)) {
+    throw new Error(`Concept ${num} opened the wrong experience: "${title}"`);
+  }
+  await page.waitForTimeout(100);
   await page.click('#btn-menu');
   await page.waitForSelector('#concept-panel:not([hidden])');
 }

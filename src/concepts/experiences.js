@@ -4,10 +4,129 @@
 
 import * as assets from '../world/assets.js';
 import * as labs from './labs.js';
-import { makeExperience } from './framework.js';
+import { makeExperience, el, panelEl, labeled, button, mono, note, needsSubtle } from './framework.js';
 import { formatBig, keyspaceSize, humanDuration } from '../crypto/attack-models.js';
+import { caesar, caesarBruteForce } from '../crypto/toy.js';
+import { sha256Hex, generateAesKey, aesEncrypt, aesDecrypt, toHex } from '../crypto/webcrypto.js';
 
 export const EXPERIENCES = {
+  1: makeExperience({
+    num: 1,
+    title: 'Plaintext / ciphertext',
+    objective: 'One message, two states: readable words for the key-holder, meaningless noise for everyone else.',
+    realWorld: 'Every secured message, disk and connection exists in exactly these two states.',
+    buildScene({ root }) {
+      const letter = assets.letter();
+      letter.scale.setScalar(2.6);
+      letter.position.set(-3.5, 0.6, 0.5);
+      const ll = assets.makeLabel('PLAINTEXT — readable');
+      ll.position.set(-3.5, 2.2, 0.5);
+      const box = assets.lockedBox();
+      box.scale.setScalar(2);
+      box.position.set(3.5, 0, 0.5);
+      const bl = assets.makeLabel('CIPHERTEXT — noise');
+      bl.position.set(3.5, 2.6, 0.5);
+      const spy = assets.spy();
+      spy.position.set(0, 0, 3.4);
+      root.add(letter, ll, box, bl, spy);
+      return { mainProp: box };
+    },
+    buildPanel() {
+      const wrap = panelEl();
+      if (needsSubtle(wrap)) return wrap;
+      const input = el('input');
+      input.type = 'text';
+      input.value = 'MEET AT THE OLD BRIDGE AT NOON';
+      input.maxLength = 40;
+      const plain = mono();
+      const cipher = mono();
+      const verdict = note();
+      let parcel = null;
+      let key = null;
+      const refresh = () => {
+        plain.textContent = `plaintext:  "${input.value}" — any eyes can read this`;
+        cipher.textContent = '';
+        verdict.textContent = '';
+        parcel = null;
+      };
+      input.addEventListener('input', refresh);
+      wrap.append(
+        labeled('Message', input),
+        plain,
+        button('Encrypt it (real AES-GCM)', async () => {
+          key ??= await generateAesKey();
+          parcel = await aesEncrypt(key, input.value);
+          cipher.textContent = `ciphertext: ${toHex(parcel.ciphertext).slice(0, 44)}… — the SAME message, as noise`;
+        }),
+        cipher,
+        button('Read it as the key-holder', async () => {
+          if (!parcel) { verdict.textContent = 'Encrypt first!'; return; }
+          verdict.textContent = `with the key, the noise turns back into words: "${await aesDecrypt(key, parcel.iv, parcel.ciphertext)}"`;
+        }),
+        button('Read it as the spy (no key)', () => {
+          if (!parcel) { verdict.textContent = 'Encrypt first!'; return; }
+          verdict.textContent = `the spy stares at ${toHex(parcel.ciphertext).slice(0, 24)}… — no patterns, no words, no partial credit. Ciphertext without the key carries nothing.`;
+        }),
+        verdict,
+      );
+      refresh();
+      return wrap;
+    },
+  }),
+
+  5: makeExperience({
+    num: 5,
+    title: 'Brute force',
+    objective: 'No cleverness, no math tricks — just try EVERY key until one fits. Its only enemy is how many keys exist.',
+    realWorld: 'The baseline attack every cipher must survive; key sizes (#6) are chosen to starve it.',
+    buildScene({ root }) {
+      for (let i = 0; i < 3; i++) {
+        const r = assets.robot(0xd9534f);
+        r.position.set(-4 + i * 1.5, 0, 0.8);
+        root.add(r);
+      }
+      const wheel = assets.cipherWheel();
+      wheel.position.set(3, 0, 0.5);
+      const board = assets.textBoard(4.4);
+      board.position.set(3.5, 1.6, -3);
+      board.userData.update(['GUESSING RIG', 'idle']);
+      root.add(wheel, board);
+      return { mainProp: wheel, board };
+    },
+    buildPanel(api, { board }) {
+      const wrap = panelEl();
+      const TEXT = 'MEET AT THE OLD BRIDGE';
+      let secret = 0;
+      let ct = null;
+      const out = mono();
+      const list = el('div');
+      wrap.append(
+        button('Scramble a message with a SECRET random shift', () => {
+          secret = 1 + Math.floor(Math.random() * 25);
+          ct = caesar(TEXT, secret);
+          out.textContent = `intercepted: "${ct}" (the shift is hidden)`;
+          list.replaceChildren();
+          board.userData.update(['GUESSING RIG', 'target acquired']);
+        }),
+        out,
+        button('Robots: try every single key', () => {
+          if (!ct) { out.textContent = 'scramble something first'; return; }
+          list.replaceChildren();
+          let tries = 0;
+          for (const { shift, candidate } of caesarBruteForce(ct)) {
+            tries++;
+            const hit = candidate === TEXT;
+            list.append(el('div', `lab-mono${hit ? ' lab-hit' : ''}`, `key ${String(shift).padStart(2)} → ${candidate.slice(0, 26)}${hit ? ' ← readable!' : ''}`));
+          }
+          board.userData.update(['GUESSING RIG', { text: 'CRACKED', color: '#ff6b6b' }, `${tries} keys tried`]);
+          list.append(note(`all ${tries} keys tried; exactly one produced readable words. The same attack on a 128-bit key needs ${formatBig(keyspaceSize(128))} tries — ${humanDuration(keyspaceSize(128) / 2 / 1e12)} at 10^12/sec (model). Brute force never gets smarter; it only gets starved.`));
+        }),
+        list,
+      );
+      return wrap;
+    },
+  }),
+
   2: makeExperience({
     num: 2,
     title: 'Caesar cipher',
@@ -293,7 +412,98 @@ export const EXPERIENCES = {
 };
 
 // Shared-lab aliases: concepts demonstrated by the same experience.
-EXPERIENCES[1] = EXPERIENCES[2]; // plaintext/ciphertext — shown live on the Caesar wheel
-EXPERIENCES[5] = EXPERIENCES[2]; // brute force — the spy's 26-shift sweep
-EXPERIENCES[22] = EXPERIENCES[21]; // determinism
-EXPERIENCES[23] = EXPERIENCES[21]; // avalanche effect
+EXPERIENCES[22] = makeExperience({
+  num: 22,
+  title: 'Determinism',
+  objective: 'Same input, same fingerprint — every run, on every machine, forever. That reliability is what makes comparison possible.',
+  realWorld: 'Password checks, file verification and git all work ONLY because hashes never change their mind.',
+  buildScene({ root }) {
+    const mA = assets.hashMachine();
+    mA.scale.setScalar(0.85);
+    mA.position.set(-4, 0, 0);
+    const la = assets.makeLabel('Machine A');
+    la.position.set(-4, 3.4, 0);
+    const mB = assets.hashMachine();
+    mB.scale.setScalar(0.85);
+    mB.position.set(4, 0, 0);
+    const lb = assets.makeLabel('Machine B (other side of town)');
+    lb.position.set(4, 3.4, 0);
+    root.add(mA, la, mB, lb);
+    return { mainProp: mA };
+  },
+  buildPanel() {
+    const wrap = panelEl();
+    if (needsSubtle(wrap)) return wrap;
+    const input = el('input');
+    input.type = 'text';
+    input.value = 'LISTEN';
+    input.maxLength = 40;
+    const log = el('div');
+    const add = (t, good) => log.append(el('div', `lab-mono${good ? ' lab-hit' : ''}`, t));
+    wrap.append(
+      labeled('Input', input),
+      button('Hash it on BOTH machines', async () => {
+        const [a, b] = await Promise.all([sha256Hex(input.value), sha256Hex(input.value)]);
+        add(`Machine A: ${a.slice(0, 28)}…`, true);
+        add(`Machine B: ${b.slice(0, 28)}… ${a === b ? '— identical, no coordination needed' : '?!'}`, true);
+      }),
+      button('Hash it three more times', async () => {
+        for (let i = 1; i <= 3; i++) add(`run ${i}: ${(await sha256Hex(input.value)).slice(0, 28)}…`, true);
+        add('no randomness, no drift — the function IS the answer.', true);
+      }),
+      log,
+      note('REAL SHA-256. Determinism sounds boring until you notice it is the entire basis of verification: two parties can compare fingerprints without ever meeting.'),
+    );
+    return wrap;
+  },
+});
+
+EXPERIENCES[23] = makeExperience({
+  num: 23,
+  title: 'Avalanche effect',
+  objective: 'Flip one letter and roughly HALF of all 256 output bits flip with it — similar inputs leave no trace of their similarity.',
+  realWorld: 'Why fingerprints of near-identical files look unrelated, and why hashes cannot be "nudged" toward a target.',
+  buildScene({ root }) {
+    const machine = assets.hashMachine();
+    machine.position.set(-2.5, 0, 0);
+    const board = assets.textBoard(4.6);
+    board.position.set(3.5, 1.6, -1.5);
+    board.userData.update(['AVALANCHE', 'flip a letter']);
+    root.add(machine, board);
+    return { mainProp: machine, board };
+  },
+  buildPanel(api, { board }) {
+    const wrap = panelEl();
+    if (needsSubtle(wrap)) return wrap;
+    const input = el('input');
+    input.type = 'text';
+    input.value = 'LISTEN';
+    input.maxLength = 40;
+    const log = el('div');
+    const run = async (variant, label) => {
+      const [ha, hb] = await Promise.all([sha256Hex(input.value), sha256Hex(variant)]);
+      let bits = 0;
+      for (let i = 0; i < 64; i++) {
+        let x = parseInt(ha[i], 16) ^ parseInt(hb[i], 16);
+        while (x) { bits += x & 1; x >>= 1; }
+      }
+      log.replaceChildren(
+        el('div', 'lab-mono', `"${input.value}" → ${ha.slice(0, 28)}…`),
+        el('div', 'lab-mono', `"${variant}" → ${hb.slice(0, 28)}…`),
+        el('div', 'lab-mono lab-hit', `${bits} of 256 bits flipped (${Math.round((bits / 256) * 100)}%) — from ${label}`),
+      );
+      board.userData.update(['AVALANCHE', { text: `${bits}/256 bits`, color: '#ffc83d' }, `${Math.round((bits / 256) * 100)}% flipped`]);
+    };
+    wrap.append(
+      labeled('Input', input),
+      button('Change the LAST letter and compare', () => {
+        const v = input.value.slice(0, -1) + (input.value.at(-1) === 'X' ? 'Y' : 'X');
+        run(v, 'a one-letter change');
+      }),
+      button('Add a single space and compare', () => run(`${input.value} `, 'one invisible space')),
+      log,
+      note('REAL SHA-256. A perfect avalanche averages 50% — tiny edits cause total upheaval, so outputs reveal nothing about how close two inputs are.'),
+    );
+    return wrap;
+  },
+});

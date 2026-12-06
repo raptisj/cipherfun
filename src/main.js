@@ -1,4 +1,3 @@
-import './styles.css';
 import { Engine } from './core/engine.js';
 import { EV } from './core/events.js';
 import { createWorld, hasWebGL2 } from './world/scene.js';
