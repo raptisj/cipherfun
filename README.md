@@ -142,7 +142,7 @@ src/
   ui/        HUD, inspector, timeline (DOM, not canvas text)
   missions/  mission modules + registry
   concepts/  Concept Lab: 75-entry registry + standalone 3D experiences
-  storage.js localStorage persistence (cryptoquest:v1)
+  storage.js localStorage persistence (cipherfun:v1)
 tests/       Node test-runner unit tests
 scripts/     headless browser smoke test (plays everything end to end)
 ```

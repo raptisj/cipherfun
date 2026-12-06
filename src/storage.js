@@ -1,4 +1,5 @@
-const KEY = 'cryptoquest:v1';
+const KEY = 'cipherfun:v1';
+const LEGACY_KEY = 'cryptoquest:v1'; // pre-release name; migrated on first load
 
 const DEFAULTS = {
   schemaVersion: 1,
@@ -16,7 +17,14 @@ const DEFAULTS = {
 // The game must stay usable when storage is unavailable (private mode, policy).
 function readRaw() {
   try {
-    const raw = localStorage.getItem(KEY);
+    let raw = localStorage.getItem(KEY);
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_KEY);
+      if (raw) {
+        localStorage.setItem(KEY, raw);
+        localStorage.removeItem(LEGACY_KEY);
+      }
+    }
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || data.schemaVersion !== 1 || !Array.isArray(data.completedMissionIds)) return null;
@@ -48,6 +56,7 @@ export function saveProgress(progress) {
 export function resetProgress() {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(LEGACY_KEY);
   } catch {
     /* storage unavailable — nothing to clear */
   }

@@ -549,7 +549,7 @@ await page.click('#btn-menu');
 await page.waitForSelector('#start-screen:not([hidden])');
 
 // Progress persisted?
-const saved = await page.evaluate(() => localStorage.getItem('cryptoquest:v1'));
+const saved = await page.evaluate(() => localStorage.getItem('cipherfun:v1'));
 console.log('saved progress:', saved);
 
 await browser.close();
