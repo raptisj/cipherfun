@@ -6,6 +6,11 @@ export function createHud() {
     title: document.getElementById('mission-title'),
     objective: document.getElementById('mission-objective'),
     objectives: document.getElementById('objectives'),
+    descriptionOpen: document.getElementById('concept-description-open'),
+    description: document.getElementById('concept-description'),
+    descriptionTitle: document.getElementById('concept-description-title'),
+    descriptionObjective: document.getElementById('concept-description-objective'),
+    descriptionContext: document.getElementById('concept-description-context'),
     dialogue: document.getElementById('dialogue'),
     tray: document.getElementById('action-tray'),
     btnPlay: document.getElementById('btn-play'),
@@ -31,6 +36,7 @@ export function createHud() {
   });
   el.btnRestart.addEventListener('click', () => handlers.onRestart());
   el.btnMenu.addEventListener('click', () => handlers.onMenu());
+  el.descriptionOpen.addEventListener('click', () => el.description.showModal());
 
   return {
     show() { el.hud.hidden = false; },
@@ -44,6 +50,22 @@ export function createHud() {
     setMission(title, objective) {
       el.title.textContent = title;
       el.objective.textContent = objective;
+    },
+
+    setConcept(title, objective, realWorld) {
+      el.hud.classList.add('concept-hud');
+      el.title.textContent = title;
+      el.objective.textContent = `${objective} Real world: ${realWorld}`;
+      el.descriptionTitle.textContent = title;
+      el.descriptionObjective.textContent = objective;
+      el.descriptionContext.textContent = realWorld;
+      el.descriptionOpen.hidden = false;
+    },
+
+    clearConcept() {
+      el.description.close();
+      el.descriptionOpen.hidden = true;
+      el.hud.classList.remove('concept-hud');
     },
 
     setObjectives(list) {
