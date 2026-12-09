@@ -59,7 +59,7 @@ export function makeExperience({ num, title, objective, realWorld, buildScene, b
       root.add(t);
     }
 
-    const api = { root, hud, engine, mover, timeline: ctx.timeline, onUpdate: null };
+    const api = { root, hud, engine, mover, world, timeline: ctx.timeline, onUpdate: null };
     const props = buildScene(api) ?? {};
     const plaque = props.mainProp ?? root;
     plaque.userData.inspect = () => ({

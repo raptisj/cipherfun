@@ -341,6 +341,56 @@ button.action.wrong { border-color: var(--bad); }
   margin: 10px 10px 0;
 }
 .concept-hud #action-tray { grid-row: 3; position: static; padding: 8px 12px; }
+.concept-hud #action-tray:has(.substitution-console) {
+  grid-row: 2;
+  position: relative;
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+.substitution-console {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: min(360px, calc(100% - 24px));
+  padding: 8px;
+  box-sizing: border-box;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  pointer-events: auto;
+}
+.substitution-console label,
+.substitution-output { grid-column: 1 / -1; }
+.substitution-console label { display: flex; align-items: center; gap: 8px; }
+.substitution-console input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  background: #10141c;
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: inherit;
+}
+.substitution-output {
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+  min-height: 1.2em;
+  overflow-wrap: anywhere;
+}
+.substitution-console button { min-height: 44px; }
+.substitution-mapping {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .concept-hud #session-controls {
   grid-row: 4;
   position: static;

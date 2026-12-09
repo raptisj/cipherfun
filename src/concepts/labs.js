@@ -80,45 +80,51 @@ export function caesarLab({ onShift = () => {}, onBruteForce = () => {} } = {}) 
 }
 
 // --- #3: Substitution cipher ---
-export function substitutionLab({ onShuffle = () => {} } = {}) {
-  const wrap = panel();
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-  let map = {};
-  const shuffle = () => {
-    const pool = [...A];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    map = Object.fromEntries(A.map((c, i) => [c, pool[i]]));
-    onShuffle(map);
-  };
+export function substitutionLab({ onChange }) {
+  const panel = el('div', 'substitution-console');
+  const alphabet = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  let map;
+  let showDesign = false;
   const input = el('input');
   input.type = 'text';
   input.value = 'HELLO HELLO HELLO';
   input.maxLength = 36;
-  const out = mono();
-  const table = el('div', 'lab-mono');
-  table.hidden = true;
+  const output = el('output', 'substitution-output');
+  output.setAttribute('aria-label', 'Ciphertext');
+  const mapping = el('div', 'substitution-mapping');
+  mapping.id = 'substitution-mapping';
+  mapping.hidden = true;
+  mapping.setAttribute('aria-live', 'polite');
   const refresh = () => {
-    out.textContent = `ciphertext: ${[...input.value.toUpperCase()].map((c) => map[c] ?? c).join('')}`;
-    table.textContent = A.map((c) => `${c}→${map[c]}`).join(' ');
+    const ciphertext = [...input.value.toUpperCase()].map((c) => map[c] ?? c).join('');
+    output.textContent = ciphertext;
+    const pairs = alphabet.map((c) => `${c}→${map[c]}`);
+    mapping.hidden = !showDesign;
+    if (showDesign) mapping.textContent = pairs.join(', ');
+    onChange({ ciphertext, pairs, showDesign });
   };
-  shuffle();
+  const shuffle = () => {
+    const pool = [...alphabet];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    map = Object.fromEntries(alphabet.map((c, i) => [c, pool[i]]));
+    refresh();
+  };
+  const design = button('Reveal the machine design', () => {
+    showDesign = !showDesign;
+    design.textContent = showDesign ? 'Hide the machine design' : 'Reveal the machine design';
+    design.setAttribute('aria-expanded', String(showDesign));
+    refresh();
+  });
+  const randomize = button('New random alphabet', shuffle);
+  design.setAttribute('aria-controls', mapping.id);
+  design.setAttribute('aria-expanded', 'false');
   input.addEventListener('input', refresh);
-  wrap.append(
-    labeled('Message', input),
-    out,
-    button('New random alphabet', () => { shuffle(); refresh(); }),
-    button('Reveal the machine design', (b) => {
-      table.hidden = !table.hidden;
-      b.textContent = table.hidden ? 'Reveal the machine design' : 'Hide the machine design';
-    }),
-    table,
-    el('div', 'model-note', '26! ≈ 4 × 10^26 possible alphabets — yet HELLO encrypts identically every time. Patterns survive, and that is what frequency analysis hunts.'),
-  );
-  refresh();
-  return wrap;
+  panel.append(labeled('Message', input), output, randomize, design, mapping);
+  shuffle();
+  return { element: panel, randomize: () => randomize.click(), toggleDesign: () => design.click() };
 }
 
 // --- #4: Frequency analysis ---

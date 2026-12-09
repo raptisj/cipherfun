@@ -350,7 +350,14 @@ await drawer.getByText('Classic newspaper cryptograms', { exact: false }).waitFo
 await page.keyboard.press('Escape');
 await drawer.waitFor({ state: 'hidden' });
 await page.reload();
-await page.getByRole('button', { name: 'New random alphabet' }).waitFor();
+await page.getByRole('textbox', { name: 'Message' }).fill('HELLO HELLO');
+const ciphertext = page.getByLabel('Ciphertext');
+const before = await ciphertext.textContent();
+await clickAction('New random alphabet');
+if (await ciphertext.textContent() === before) throw new Error('Shuffle did not change the ciphertext');
+await clickAction('Reveal the machine design');
+await page.getByRole('button', { name: 'Hide the machine design', expanded: true }).waitFor();
+if (await page.locator('#inspector').isVisible()) throw new Error('Machine controls opened the inspector');
 await page.click('#btn-menu');
 await page.waitForSelector('#concept-panel:not([hidden])');
 await page.setViewportSize({ width: 1280, height: 800 });
@@ -404,7 +411,7 @@ console.log(`mounting ${labCount} concept labs…`);
 for (let i = 0; i < labCount; i++) {
   const num = (await page.locator(labSelector).nth(i).locator('.c-num').innerText()).trim();
   await page.locator(labSelector).nth(i).click();
-  await page.locator('#action-tray .model-panel').waitFor({ timeout: 15000 });
+  await page.locator('#action-tray :is(.model-panel, .substitution-console)').waitFor({ timeout: 15000 });
   const title = await page.locator('#mission-title').innerText();
   if (!title.startsWith(`Concept #${num} —`) || new URL(page.url()).hash !== `#concept/${num}`) {
     throw new Error(`Concept ${num} opened the wrong experience: "${title}"`);
