@@ -61,7 +61,6 @@ function boot() {
       engine.tick(dt);
       mover.update(engine.clock.time);
       mission?.update?.(dt);
-      hud.refreshTimeControls();
     });
     applySettings();
     // Test/diagnostics hook: GPU resource counters for the perf harness.
@@ -93,7 +92,7 @@ function boot() {
 
     $('start-screen').hidden = true;
     hud.show();
-    hud.bind(engine, {
+    hud.bind({
       onRestart: () => startMission(currentMissionId),
       onMenu: showMenu,
     });
@@ -138,7 +137,7 @@ function boot() {
 
     $('start-screen').hidden = true;
     hud.show();
-    hud.bind(engine, {
+    hud.bind({
       onRestart: startSandbox,
       onMenu: () => showMenu(),
     });
@@ -179,7 +178,7 @@ function boot() {
 
     $('start-screen').hidden = true;
     hud.show();
-    hud.bind(engine, {
+    hud.bind({
       onRestart: () => startConcept(num),
       onMenu: () => { window.location.hash = 'concepts'; },
     });
@@ -286,28 +285,27 @@ function boot() {
         if (c.create && progress.exploredConceptNums.includes(c.num)) {
           name.classList.add('c-done');
         }
-        const badge = document.createElement('span');
-        badge.className = 'c-badge';
+        item.append(num, name);
         if (c.create) {
-          badge.classList.add('lab3d');
-          badge.textContent = '3D LAB';
           item.href = `#concept/${c.num}`;
-        } else if (c.mission) {
-          badge.classList.add('in-mission');
-          badge.textContent = `IN ${c.mission.toUpperCase()}`;
+        } else {
+          const badge = document.createElement('span');
+          const inMission = Boolean(c.mission);
+          badge.className = inMission ? 'c-badge in-mission' : 'c-badge planned';
+          badge.textContent = inMission ? `IN ${c.mission.toUpperCase()}` : 'PLANNED';
+          item.append(badge);
+          item.disabled = !inMission;
+        }
+        if (!c.create && c.mission) {
           item.addEventListener('click', () => {
             window.history.replaceState(null, '', window.location.pathname + window.location.search);
             startMission(c.mission);
           });
-        } else {
-          badge.classList.add('planned');
-          badge.textContent = 'PLANNED';
-          item.disabled = true;
         }
         const mech = document.createElement('span');
         mech.className = 'c-mech';
         mech.textContent = c.create && c.mission ? `${c.mechanic} · also in ${c.mission.toUpperCase()}` : c.mechanic;
-        item.append(num, name, badge, mech);
+        item.append(mech);
         li.append(item);
         return li;
       }),

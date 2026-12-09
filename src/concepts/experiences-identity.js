@@ -176,7 +176,7 @@ export const EXPERIENCES = {
     num: 42,
     title: 'TOTP',
     objective: 'Your device and the bank compute the same 6-digit code from a shared secret + the CLOCK — codes die every 30 simulated seconds.',
-    realWorld: 'Authenticator apps (Google Authenticator, etc.). Use the speed controls to watch codes roll over.',
+    realWorld: 'Authenticator apps (Google Authenticator, etc.).',
     buildScene({ root }) {
       const deviceBoard = assets.textBoard(3.6);
       deviceBoard.position.set(-5, 1.4, 0);
@@ -216,7 +216,7 @@ export const EXPERIENCES = {
         }
       };
       wrap.append(
-        note('Both boards derive their code from the SAME secret and the SAME clock — nothing is transmitted between them. Fast-forward with the speed button to watch codes expire.'),
+        note('Both boards derive their code from the SAME secret and the SAME clock — nothing is transmitted between them. Codes roll over every 30 seconds.'),
         button('Send the CURRENT code to the bank', async () => {
           const w = windowOf(api.engine.clock.time);
           const expected = await codeFor(w);
@@ -226,7 +226,7 @@ export const EXPERIENCES = {
         }),
         button('Save this code for later', () => {
           saved = { code: currentCode, w: shownWindow };
-          verdict.textContent = `saved ${saved.code} (window #${saved.w}). Now fast-forward past 30s and replay it.`;
+          verdict.textContent = `saved ${saved.code} (window #${saved.w}). Wait for the next window, then replay it.`;
         }),
         button('Replay the SAVED code', async () => {
           if (!saved) { verdict.textContent = 'Save a code first.'; return; }

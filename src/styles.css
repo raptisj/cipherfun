@@ -159,7 +159,7 @@ html, body {
 
 /* ---------- Controls ---------- */
 
-#time-controls {
+#session-controls {
   position: absolute;
   bottom: 72px;
   left: 10px;
@@ -167,7 +167,7 @@ html, body {
   gap: 6px;
   align-items: center;
 }
-#time-controls button {
+#session-controls button {
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   color: var(--text);
@@ -176,8 +176,7 @@ html, body {
   font-size: 0.85rem;
   cursor: pointer;
 }
-#time-controls button:hover { border-color: var(--accent); }
-#sim-time { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; color: var(--text-dim); margin-left: 6px; }
+#session-controls button:hover { border-color: var(--accent); }
 
 #action-tray {
   position: absolute;
@@ -342,7 +341,7 @@ button.action.wrong { border-color: var(--bad); }
   margin: 10px 10px 0;
 }
 .concept-hud #action-tray { grid-row: 3; position: static; padding: 8px 12px; }
-.concept-hud #time-controls {
+.concept-hud #session-controls {
   grid-row: 4;
   position: static;
   flex-wrap: wrap;
@@ -350,7 +349,7 @@ button.action.wrong { border-color: var(--bad); }
   padding: 4px 8px max(8px, env(safe-area-inset-bottom));
   background: rgba(10, 15, 24, 0.85);
 }
-.concept-hud #time-controls button { min-height: 36px; }
+.concept-hud #session-controls button { min-height: 36px; }
 
 .lab { gap: 8px; }
 .lab input, .lab select { max-width: 100%; }
@@ -401,7 +400,6 @@ button.action.wrong { border-color: var(--bad); }
   border-radius: 6px;
   white-space: nowrap;
 }
-#concept-list .c-badge.lab3d { background: #2e5c3a; }
 #concept-list .c-badge.in-mission { background: #35497a; }
 #concept-list .c-badge.planned { background: #3a3a44; color: var(--text-dim); }
 #concept-list .c-done { color: var(--good); }

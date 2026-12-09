@@ -51,8 +51,6 @@ await shot('06-encrypted-delivered');
 // Phase 3: predict, then watch brute force (26 * 0.35s + margin)
 await clickAction('Continue');
 await clickAction('Yes — she can try every key');
-// speed up
-await page.click('#btn-speed');
 await page.getByRole('button', { name: 'So why was it crackable?' }).waitFor({ timeout: 20000 });
 await shot('07-cracked');
 
@@ -400,7 +398,7 @@ await page.click('#btn-menu');
 await page.waitForSelector('#concept-panel:not([hidden])');
 
 // ---------- Mount EVERY 3D lab (runtime error sweep) ----------
-const labSelector = '#concept-list a:has(.c-badge.lab3d)';
+const labSelector = '#concept-list a[href^="#concept/"]';
 const labCount = await page.locator(labSelector).count();
 console.log(`mounting ${labCount} concept labs…`);
 for (let i = 0; i < labCount; i++) {
@@ -417,14 +415,12 @@ for (let i = 0; i < labCount; i++) {
 }
 
 // ---------- Deep interactions on new experiences ----------
-// #42 TOTP: save a code, fast-forward past the window, replay → rejected
+// #42 TOTP: save a code, wait for the next window, replay → rejected
 await page.locator('#concept-list a', { hasText: 'TOTP' }).click();
 await page.getByRole('button', { name: 'Save this code for later' }).waitFor();
 await page.waitForTimeout(600); // let the first code render
 await clickAction('Save this code for later');
-await page.click('#btn-speed'); // 4x
-await page.click('#btn-speed'); // 16x
-await page.waitForTimeout(2600); // > 30 sim-seconds
+await page.waitForTimeout(31000); // allow a full 30-second window to pass
 await clickAction('Replay the SAVED code');
 await page.locator('.model-note', { hasText: 'REJECTED' }).waitFor({ timeout: 10000 });
 await shot('52-concept-totp');

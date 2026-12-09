@@ -1,5 +1,3 @@
-import { SPEEDS } from '../core/clock.js';
-
 export function createHud() {
   const el = {
     hud: document.getElementById('hud'),
@@ -13,27 +11,12 @@ export function createHud() {
     descriptionContext: document.getElementById('concept-description-context'),
     dialogue: document.getElementById('dialogue'),
     tray: document.getElementById('action-tray'),
-    btnPlay: document.getElementById('btn-play'),
-    btnStep: document.getElementById('btn-step'),
-    btnSpeed: document.getElementById('btn-speed'),
     btnRestart: document.getElementById('btn-restart'),
     btnMenu: document.getElementById('btn-menu'),
-    simTime: document.getElementById('sim-time'),
   };
 
-  let engine = null;
   let handlers = { onRestart: () => {}, onMenu: () => {} };
 
-  el.btnPlay.addEventListener('click', () => {
-    if (!engine) return;
-    engine.clock.playing = !engine.clock.playing;
-  });
-  el.btnStep.addEventListener('click', () => engine?.step());
-  el.btnSpeed.addEventListener('click', () => {
-    if (!engine) return;
-    const i = SPEEDS.indexOf(engine.clock.speed);
-    engine.clock.speed = SPEEDS[(i + 1) % SPEEDS.length];
-  });
   el.btnRestart.addEventListener('click', () => handlers.onRestart());
   el.btnMenu.addEventListener('click', () => handlers.onMenu());
   el.descriptionOpen.addEventListener('click', () => el.description.showModal());
@@ -42,9 +25,8 @@ export function createHud() {
     show() { el.hud.hidden = false; },
     hide() { el.hud.hidden = true; },
 
-    bind(eng, h) {
-      engine = eng;
-      handlers = { ...handlers, ...h };
+    bind(callbacks) {
+      handlers = { ...handlers, ...callbacks };
     },
 
     setMission(title, objective) {
@@ -120,13 +102,5 @@ export function createHud() {
     },
 
     clearActions() { el.tray.replaceChildren(); },
-
-    refreshTimeControls() {
-      if (!engine) return;
-      el.btnPlay.textContent = engine.clock.playing ? 'Pause' : 'Play';
-      el.btnSpeed.textContent = `${engine.clock.speed}×`;
-      el.btnStep.disabled = engine.queue.length === 0;
-      el.simTime.textContent = `${engine.clock.time.toFixed(1)}s`;
-    },
   };
 }
