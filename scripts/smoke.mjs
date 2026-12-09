@@ -333,8 +333,32 @@ await backToMenu();
 await clickAction('Concept Lab');
 await shot('47-concept-list');
 
+// A shared link loads the lab directly and its description fits on a phone.
+await page.setViewportSize({ width: 360, height: 640 });
+await page.goto('http://localhost:5173/#concept/3');
+await page.getByText('Concept #3 — Substitution cipher', { exact: true }).waitFor();
+const preview = await page.locator('#mission-objective').evaluate((element) => ({
+  height: element.clientHeight,
+  fullHeight: element.scrollHeight,
+  lineHeight: parseFloat(getComputedStyle(element).lineHeight),
+}));
+if (Math.abs(preview.height - 2 * preview.lineHeight) > 1 || preview.fullHeight <= preview.height) {
+  throw new Error('Concept description preview should truncate to two lines');
+}
+if (await page.locator('#dialogue').isVisible()) throw new Error('Concept still shows a center banner');
+await clickAction('Read full description');
+const drawer = page.getByRole('dialog', { name: 'Concept #3 — Substitution cipher' });
+await drawer.getByText('Classic newspaper cryptograms', { exact: false }).waitFor();
+await page.keyboard.press('Escape');
+await drawer.waitFor({ state: 'hidden' });
+await page.reload();
+await page.getByRole('button', { name: 'New random alphabet' }).waitFor();
+await page.click('#btn-menu');
+await page.waitForSelector('#concept-panel:not([hidden])');
+await page.setViewportSize({ width: 1280, height: 800 });
+
 // #2 Caesar cipher: slider + brute force
-await page.locator('#concept-list button', { hasText: 'Caesar cipher' }).click();
+await page.locator('#concept-list a', { hasText: 'Caesar cipher' }).click();
 await page.getByRole('button', { name: 'Spy: brute-force all 26 shifts' }).waitFor();
 await page.locator('.lab input[type=range]').fill('11');
 await clickAction('Spy: brute-force all 26 shifts');
@@ -345,7 +369,7 @@ await page.getByRole('button', { name: 'Spy: brute-force all 26 shifts' }).waitF
 await page.click('#btn-menu'); // back to the concept list
 
 // #21 Hash functions: avalanche microscope
-await page.locator('#concept-list button', { hasText: 'Hash functions' }).click();
+await page.locator('#concept-list a', { hasText: 'Hash functions' }).click();
 await page.locator('.lab input[type=text]').first().waitFor();
 await page.locator('.lab input[type=text]').nth(1).fill('LISTEN');
 await page.locator('.lab .model-note', { hasText: 'Identical input' }).waitFor({ timeout: 10000 });
@@ -355,7 +379,7 @@ await shot('49-concept-hash');
 await page.click('#btn-menu');
 
 // #73 Commitments: commit, verify, cheat
-await page.locator('#concept-list button', { hasText: 'Commitments' }).click();
+await page.locator('#concept-list a', { hasText: 'Commitments' }).click();
 await clickAction('1. Commit — publish only the fingerprint');
 await page.getByText('public commitment').waitFor();
 await clickAction('2. Reveal & verify');
@@ -366,7 +390,7 @@ await shot('50-concept-commitment');
 await page.click('#btn-menu');
 
 // Formerly mission-linked concept now has its own dedicated lab
-await page.locator('#concept-list button', { hasText: 'Key exchange problem' }).click();
+await page.locator('#concept-list a', { hasText: 'Key exchange problem' }).click();
 await page.getByRole('button', { name: 'Option B: ship the key by courier' }).waitFor({ timeout: 15000 });
 await clickAction('Option B: ship the key by courier');
 await clickAction('Now send a locked message');
@@ -376,7 +400,7 @@ await page.click('#btn-menu');
 await page.waitForSelector('#concept-panel:not([hidden])');
 
 // ---------- Mount EVERY 3D lab (runtime error sweep) ----------
-const labSelector = '#concept-list button:has(.c-badge.lab3d)';
+const labSelector = '#concept-list a:has(.c-badge.lab3d)';
 const labCount = await page.locator(labSelector).count();
 console.log(`mounting ${labCount} concept labs…`);
 for (let i = 0; i < labCount; i++) {
@@ -384,7 +408,7 @@ for (let i = 0; i < labCount; i++) {
   await page.locator(labSelector).nth(i).click();
   await page.locator('#action-tray .model-panel').waitFor({ timeout: 15000 });
   const title = await page.locator('#mission-title').innerText();
-  if (!title.startsWith(`Concept #${num} —`)) {
+  if (!title.startsWith(`Concept #${num} —`) || new URL(page.url()).hash !== `#concept/${num}`) {
     throw new Error(`Concept ${num} opened the wrong experience: "${title}"`);
   }
   await page.waitForTimeout(100);
@@ -394,7 +418,7 @@ for (let i = 0; i < labCount; i++) {
 
 // ---------- Deep interactions on new experiences ----------
 // #42 TOTP: save a code, fast-forward past the window, replay → rejected
-await page.locator('#concept-list button', { hasText: 'TOTP' }).click();
+await page.locator('#concept-list a', { hasText: 'TOTP' }).click();
 await page.getByRole('button', { name: 'Save this code for later' }).waitFor();
 await page.waitForTimeout(600); // let the first code render
 await clickAction('Save this code for later');
@@ -407,14 +431,14 @@ await shot('52-concept-totp');
 await page.click('#btn-menu');
 
 // #67 ZKP: five honest rounds build confidence
-await page.locator('#concept-list button', { hasText: 'Zero-knowledge proofs' }).click();
+await page.locator('#concept-list a', { hasText: 'Zero-knowledge proofs' }).click();
 await clickAction('Run five rounds');
 await page.locator('.model-note', { hasText: 'confidence' }).waitFor();
 await shot('53-concept-zkp');
 await page.click('#btn-menu');
 
 // #70 Proof of work: mine at 8 bits, verify
-await page.locator('#concept-list button', { hasText: 'Proof of work' }).click();
+await page.locator('#concept-list a', { hasText: 'Proof of work' }).click();
 await page.locator('.model-panel select').selectOption({ label: '8 zero bits (easy)' });
 await clickAction('Mine the block (real SHA-256)');
 await page.locator('.lab-mono', { hasText: 'found after' }).waitFor({ timeout: 30000 });
@@ -424,13 +448,13 @@ await shot('54-concept-pow');
 await page.click('#btn-menu');
 
 // #66 Secret sharing: recombine two shares
-await page.locator('#concept-list button', { hasText: 'Secret sharing' }).click();
+await page.locator('#concept-list a', { hasText: 'Secret sharing' }).click();
 await clickAction('Combine shares 1 + 3');
 await page.locator('.model-note', { hasText: '✓' }).waitFor();
 await page.click('#btn-menu');
 
 // #52 Certificate chains: full chain verifies, broken link caught
-await page.locator('#concept-list button', { hasText: 'Certificate chains' }).click();
+await page.locator('#concept-list a', { hasText: 'Certificate chains' }).click();
 await clickAction('Verify the full chain (real ECDSA ×2)');
 await page.locator('.model-note', { hasText: 'Chain complete' }).waitFor({ timeout: 10000 });
 await clickAction('Impostor replaces the INTERMEDIATE');
@@ -439,7 +463,7 @@ await shot('55-concept-chain');
 await page.click('#btn-menu');
 
 // #53 MITM: relayed traffic read in the middle, fingerprints expose it
-await page.locator('#concept-list button', { hasText: /^53\s*MITM/ }).click();
+await page.locator('#concept-list a', { hasText: /^53\s*MITM/ }).click();
 await clickAction("Exchange locks through the road (Morgan relays 'helpfully')");
 await clickAction('Alice sends a locked message');
 await page.locator('.lab-mono', { hasText: 'zero suspicion' }).waitFor({ timeout: 15000 });
@@ -449,7 +473,7 @@ await shot('59-concept-mitm');
 await page.click('#btn-menu');
 
 // #54 Replay: genuine order pays twice, sequence numbers stop it
-await page.locator('#concept-list button', { hasText: 'Replay' }).click();
+await page.locator('#concept-list a', { hasText: 'Replay' }).click();
 await clickAction('You sign & send: "ORDER #1: PAY MORGAN 50"');
 await page.locator('.lab-mono', { hasText: 'Balance: 450' }).waitFor({ timeout: 15000 });
 await clickAction('Morgan replays the recorded order');
@@ -461,7 +485,7 @@ await shot('60-concept-replay');
 await page.click('#btn-menu');
 
 // #38 Expiration: exact boundary behavior
-await page.locator('#concept-list button', { hasText: 'Expiration' }).click();
+await page.locator('#concept-list a', { hasText: 'Expiration' }).click();
 await clickAction('Issue a 30-second pass');
 await clickAction('Use the pass NOW');
 await page.locator('.lab-mono', { hasText: 'GRANTED ✓' }).waitFor({ timeout: 10000 });
@@ -471,7 +495,7 @@ await shot('61-concept-expiry');
 await page.click('#btn-menu');
 
 // #40 JWT: decode without key, forgery fails
-await page.locator('#concept-list button', { hasText: 'JWT' }).click();
+await page.locator('#concept-list a', { hasText: 'JWT' }).click();
 await clickAction('Issuer mints a token for "you" (role: customer)');
 await clickAction('ANYONE decodes the payload (no key needed)');
 await page.locator('.lab-mono', { hasText: 'signed POSTCARD' }).waitFor({ timeout: 10000 });

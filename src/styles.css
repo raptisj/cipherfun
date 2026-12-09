@@ -266,7 +266,94 @@ button.action.wrong { border-color: var(--bad); }
 
 /* ---------- Concept labs ---------- */
 
+.concept-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.concept-hud #topbar {
+  position: static;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+}
+.concept-hud #mission-title { grid-column: 1 / -1; }
+.concept-hud #mission-objective {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.4;
+}
+.concept-hud #objectives:empty, .concept-hud #timeline { display: none; }
+#concept-description-open {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #1d2c45;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  color: var(--accent);
+  cursor: pointer;
+}
+#concept-description-open::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateX(-2px) rotate(-45deg);
+}
+#concept-description-open:hover { border-color: var(--accent); }
+#concept-description {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 560px);
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: 0 auto;
+  padding: 16px 18px max(16px, env(safe-area-inset-bottom));
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px 16px 0 0;
+  color: var(--text);
+  line-height: 1.5;
+  overflow: auto;
+}
+#concept-description::backdrop { background: rgba(5, 8, 14, 0.72); }
+#concept-description form { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#concept-description h2 { margin: 0; color: var(--accent); font-size: 1.05rem; }
+#concept-description p { margin: 12px 0 0; }
+#concept-description p:last-child { color: var(--text-dim); }
+#concept-description strong { display: block; color: var(--text); }
+
+.concept-hud #inspector {
+  grid-row: 2;
+  position: relative;
+  inset: auto;
+  align-self: start;
+  justify-self: end;
+  width: min(300px, calc(100vw - 20px));
+  max-height: calc(100% - 10px);
+  margin: 10px 10px 0;
+}
+.concept-hud #action-tray { grid-row: 3; position: static; padding: 8px 12px; }
+.concept-hud #time-controls {
+  grid-row: 4;
+  position: static;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 4px 8px max(8px, env(safe-area-inset-bottom));
+  background: rgba(10, 15, 24, 0.85);
+}
+.concept-hud #time-controls button { min-height: 36px; }
+
 .lab { gap: 8px; }
+.lab input, .lab select { max-width: 100%; }
 .lab-mono {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 0.78rem;
@@ -297,7 +384,7 @@ button.action.wrong { border-color: var(--bad); }
   gap: 4px;
   text-align: left;
 }
-#concept-list button {
+#concept-list :is(a, button) {
   width: 100%;
   display: flex;
   align-items: baseline;
@@ -318,6 +405,7 @@ button.action.wrong { border-color: var(--bad); }
 #concept-list .c-badge.in-mission { background: #35497a; }
 #concept-list .c-badge.planned { background: #3a3a44; color: var(--text-dim); }
 #concept-list .c-done { color: var(--good); }
+#concept-list a { text-decoration: none; }
 
 /* ---------- Menus ---------- */
 
@@ -344,7 +432,7 @@ button.action.wrong { border-color: var(--bad); }
 .menu-panel .tagline { color: var(--text-dim); margin-top: 0; }
 
 #main-menu, #settings-panel { display: flex; flex-direction: column; gap: 10px; }
-.menu-panel button {
+.menu-panel button, :where(#concept-list) a {
   background: #1d2c45;
   border: 1px solid var(--panel-border);
   color: var(--text);
@@ -353,7 +441,7 @@ button.action.wrong { border-color: var(--bad); }
   font-size: 1rem;
   cursor: pointer;
 }
-.menu-panel button:hover:not(:disabled) { border-color: var(--accent); }
+.menu-panel button:hover:not(:disabled), #concept-list a:hover { border-color: var(--accent); }
 .menu-panel button:disabled { opacity: 0.4; cursor: default; }
 .menu-panel button.primary { background: var(--accent); color: #1a1405; font-weight: 700; }
 .menu-panel button.danger { border-color: var(--bad); color: var(--bad); }
@@ -383,6 +471,10 @@ button.action.wrong { border-color: var(--bad); }
   #inspector { top: auto; bottom: 130px; right: 6px; left: 6px; width: auto; max-height: 40vh; }
   #dialogue { top: auto; bottom: 190px; }
   #objectives { display: none; }
+  #concept-panel { padding: 16px; }
+  #concept-list :is(a, button) { flex-wrap: wrap; }
+  #concept-list .c-mech { flex-basis: 100%; margin-left: calc(2em + 8px); text-align: left; }
+  .concept-hud .lab { width: 100%; max-width: 560px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

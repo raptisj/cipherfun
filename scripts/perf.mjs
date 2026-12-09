@@ -72,7 +72,7 @@ const cycle = async () => {
   await page.getByRole('button', { name: 'Open the laboratory' }).waitFor();
   await menu();
   await page.getByRole('button', { name: 'Concept Lab' }).click();
-  await page.locator('#concept-list button', { hasText: 'Merkle trees' }).click();
+  await page.locator('#concept-list a', { hasText: 'Merkle trees' }).click();
   await page.locator('#action-tray .model-panel').waitFor();
   await page.click('#btn-menu');
   await page.waitForSelector('#concept-panel:not([hidden])');
