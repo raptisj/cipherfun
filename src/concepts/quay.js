@@ -1,0 +1,410 @@
+import { button, el } from './framework.js';
+import { createStage, createStory } from './story.js';
+import { birthdaySet } from './birthday.js';
+import { block } from './instruments.js';
+import { group, oval, label, cream, honey, coral, mint } from './story-cast.js';
+import { seededRng } from '../core/rng.js';
+
+const navy = 0x193653;
+const colors = [coral, honey, mint, 0x9980ff];
+const symbols = ['♥', '★', '◆', '●'];
+const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+function sign(root, text, w, h, x, y, z = 0.6) {
+  const write = label(root, text, w, h, x, y, z, '#102038', '#ffefbc');
+  write();
+  return write;
+}
+
+// A single control row serves both the guided challenge and the replayable toy.
+function challenge(ctx, num, concept, title, about, request, start, reward, lesson, build) {
+  const lab = createStage(ctx, num, concept, about);
+  const { tool, controls, hint, stage } = lab;
+  const row = el('div', 'quay-actions');
+  controls.append(hint, row);
+  stage.classList.add('party-board');
+  const story = createStory(lab, {
+    title,
+    steps: ['The task', 'Experiment', 'Discovery', 'Party'],
+    build: birthdaySet,
+    onExplore: () => game.reset(),
+  });
+  const { beat, set } = story;
+  block(tool, honey, 9.38, 8.64, 0.52, 0, 0, -0.52, 0.25);
+  block(tool, navy, 9.15, 8.4, 0.51, 0, 0, -0.34, 0.23);
+  const display = sign(tool, '', 8.52, 1, 0, 3.35);
+  function status(text) {
+    display(text);
+    stage.setAttribute('aria-label', text);
+  }
+  function prompt(message, choices, ready = false) {
+    if (story.playing) {
+      beat(ready ? 2 : 1, 'Charlie', message, null, null, { tool: true });
+      hint.hidden = true;
+    } else {
+      hint.hidden = false;
+      hint.textContent = message;
+    }
+    const actions = choices.map(([name, fn]) => button(name, fn));
+    if (ready && story.playing) actions.push(button(reward, finish));
+    actions.at(-1)?.classList.add('primary');
+    row.replaceChildren(...actions);
+  }
+  function finish() {
+    set.show('badges', ['★ Found!', '8 tickets', 'Mix ready!', 'Showtime!'][num - 5]);
+    game.finish?.();
+    beat(3, concept, lesson, 'Next →', ctx.onNext, { complete: true });
+  }
+  const game = build({ tool, prompt, status, set });
+  let age = 0;
+  lab.mission.update = (dt) => {
+    if (!tool.visible) return;
+    age += dt;
+    game.update?.(lab.reduce ? 0 : age, dt);
+  };
+  stage.addEventListener('click', (e) => {
+    if (tool.visible) game.tap?.(lab.point(e));
+  });
+  set.show('ready');
+  beat(0, 'Alice', request, start, game.reset);
+  return story.mission;
+}
+
+export const depotStory = (ctx) =>
+  challenge(
+    ctx,
+    5,
+    'Brute force',
+    'The missing prize',
+    'Brute force means checking possibilities one by one. With no clues, the prize could be in the first drawer or the very last.',
+    'Bob’s prize star is in one of eight drawers. Can you find it before the party?',
+    'Start the hunt',
+    'Take star',
+    'We checked one drawer at a time until we found the star. That’s brute force.',
+    ({ tool, prompt, status }) => {
+      const drawers = range(8, (i) => {
+        const x = ((i % 4) - 1.5) * 2.12,
+          y = 1.48 - Math.floor(i / 4) * 2.19;
+        const drawer = group(tool, x, y, 0);
+        block(drawer, 0x305475, 1.94, 1.93, 0.44, 0, 0, 0.12, 0.19);
+        const write = sign(drawer, String(i + 1), 1.55, 1.06, 0, 0.2);
+        const handle = block(drawer, honey, 0.89, 0.19, 0.25, 0, -0.55, 0.65);
+        return { drawer, handle, write, x, y };
+      });
+      const bot = group(tool, 0, -2.94, 1);
+      block(bot, cream, 1.66, 1.09, 0.61, 0, 0, 0, 0.23);
+      block(bot, navy, 1.4, 0.77, 0.26, 0, 0, 0.34, 0.12);
+      for (const s of [-1, 1]) oval(bot, mint, s * 0.32, 0, 0.51, 0.12, 0.19, 0.09);
+      oval(bot, coral, 0, 0.66, 0, 0.13);
+      let star, seen, auto, delay, last;
+      function reset() {
+        star = Math.floor(Math.random() * 8);
+        seen = new Set();
+        auto = false;
+        last = null;
+        bot.position.x = 0;
+        drawers.forEach(({ write, handle }, i) => {
+          write(String(i + 1));
+          handle.material.color.setHex(honey);
+        });
+        show();
+      }
+      function show() {
+        const won = seen.has(star);
+        status(won ? '★  Found!  ' + seen.size + ' / 8 checked' : seen.size + ' / 8 checked');
+        if (won)
+          prompt(
+            'The star was in drawer ' + (star + 1) + '. Another hunt might take more tries.',
+            [['Hide again', reset]],
+            true,
+          );
+        else
+          prompt('Tap a drawer or let the robot check each unopened one in order.', [
+            ['Check next', next],
+            [
+              auto ? 'Pause' : 'Run robot',
+              () => {
+                auto = !auto;
+                delay = 0;
+                show();
+              },
+            ],
+          ]);
+      }
+      function check(i) {
+        if (seen.has(star) || seen.has(i)) return;
+        seen.add(i);
+        last = drawers[i];
+        last.write(i === star ? '★' : '×');
+        last.handle.material.color.setHex(i === star ? mint : coral);
+        if (i === star) auto = false;
+        delay = 0.55;
+        show();
+      }
+      function next() {
+        check(drawers.findIndex((_, i) => !seen.has(i)));
+      }
+      return {
+        reset,
+        tap({ x, y }) {
+          const i = drawers.findIndex((d) => Math.abs(x - d.x) < 1.04 && Math.abs(y - d.y) < 1.08);
+          if (i >= 0) check(i);
+        },
+        update(time, dt) {
+          if (auto && (delay -= dt) <= 0) next();
+          if (last) bot.position.x += (last.x - bot.position.x) * (time ? Math.min(1, dt * 13) : 1);
+          bot.position.y = -2.94 + 0.08 * Math.sin(time * 5);
+        },
+      };
+    },
+  );
+
+export const printStory = (ctx) =>
+  challenge(
+    ctx,
+    6,
+    'Keyspace',
+    'Eight party tickets',
+    'A keyspace is the set of all possible keys. Each ticket slot has two choices, like one bit. With n independent slots there are 2ⁿ patterns.',
+    'Eight guests need different tickets. Our printer only stamps circles and stars. How many slots do we need?',
+    'Try the printer',
+    'Print tickets',
+    'Three slots give 2 × 2 × 2 = 8 tickets. Each extra bit doubles the keyspace.',
+    ({ tool, prompt, status }) => {
+      const tickets = range(16, (i) => {
+        const card = group(tool, 0, 0, 0);
+        block(card, colors[i % 4], 1.98, 1.31, 0.45, 0, 0, 0.17, 0.13);
+        const write = sign(card, '', 1.8, 0.84, 0, 0);
+        return { card, write };
+      });
+      let slots, age;
+      function draw(n) {
+        slots = n;
+        age = 0;
+        const count = 2 ** n;
+        tickets.forEach(({ card, write }, i) => {
+          card.visible = i < count;
+          card.position.x = ((i % 4) - (Math.min(count, 4) - 1) / 2) * 2.14;
+          card.position.y = -0.5 + ((Math.ceil(count / 4) - 1) / 2 - Math.floor(i / 4)) * 1.58;
+          if (card.visible) write(i.toString(2).padStart(n, '0').replaceAll('0', '●').replaceAll('1', '★'));
+        });
+        status(n + (n === 1 ? ' slot' : ' slots') + '  →  ' + count + ' tickets');
+        const choices = [];
+        if (n > 1) choices.push(['− Slot', () => draw(n - 1)]);
+        if (n < 4) choices.push(['+ Slot', () => draw(n + 1)]);
+        prompt(
+          n === 3
+            ? 'Exactly eight! Every ticket has its own pattern.'
+            : n === 4
+              ? 'Sixteen is twice what we need. Remove a slot.'
+              : 'We need eight. Add a slot to double the patterns.',
+          choices,
+          n === 3,
+        );
+      }
+      return {
+        reset: () => draw(1),
+        tap: () => draw((slots % 4) + 1),
+        update(time, dt) {
+          age += dt;
+          tickets.forEach(({ card }, i) =>
+            card.scale.setScalar(time ? Math.min(1, Math.max(0.01, (age - i * 0.015) * 6)) : 1),
+          );
+        },
+      };
+    },
+  );
+
+export const candyStory = (ctx) =>
+  challenge(
+    ctx,
+    7,
+    'Entropy',
+    'A sweet surprise',
+    'Entropy measures uncertainty. One certain flavor has zero bits of entropy. Four equally likely flavors have two bits. The odds matter even if a few draws repeat.',
+    'Bob loves surprises. Which candy jar makes the next flavor harder to predict?',
+    'Taste test',
+    'Pack sweets',
+    'The mixed jar has four equally likely flavors. More uncertainty means more entropy.',
+    ({ tool, prompt, status }) => {
+      const jars = ['Cherry', 'Mix'].map((name, j) => {
+        const jar = group(tool, j ? 2.16 : -2.16, 0.52, 0);
+        block(jar, 0x448398, 3.71, 3.66, 0.47, 0, 0, 0.1, 0.23);
+        block(jar, honey, 3.24, 0.39, 0.62, 0, 1.87, 0.2, 0.17);
+        const candy = range(4, (i) => {
+          const x = ((i % 2) - 0.5) * 1.54,
+            y = 0.78 - Math.floor(i / 2) * 1.53,
+            k = j ? i : 0;
+          const ball = oval(jar, colors[k], x, y, 0.52, 0.7, 0.7, 0.32);
+          sign(jar, symbols[k], 0.81, 0.81, x, y, 0.87);
+          return ball;
+        });
+        sign(jar, name, 3.12, 0.84, 0, -2.43);
+        return candy;
+      });
+      const history = range(6, (i) => sign(tool, '·', 1.17, 1.02, (i - 2.5) * 1.4, -3.22));
+      let samples, choice, age, quiz;
+      function draw(j) {
+        choice = j;
+        age = 0;
+        samples[j].push(j ? Math.floor(Math.random() * 4) : 0);
+        if (samples[j].length > 6) samples[j].shift();
+        const both = samples.every((s) => s.length);
+        status(j ? 'Mix  ·  4 equal chances' : 'Cherry  ·  always ♥');
+        history.forEach((write, i) => write(symbols[samples[j][i]] ?? '·'));
+        if (both) ask('Which jar has more entropy? Pick the one with more uncertainty.');
+        else prompt('You put the candy back after each draw. Try the other jar too.', choices());
+      }
+      function ask(question) {
+        quiz = true;
+        prompt(question, [
+          ['Cherry', wrong],
+          ['Mix', win],
+        ]);
+      }
+      function wrong() {
+        ask('Cherry always gives a heart. Which jar has four possible flavors?');
+      }
+      function choices() {
+        return [
+          ['Draw cherry', () => draw(0)],
+          ['Draw mix', () => draw(1)],
+        ];
+      }
+      function win() {
+        quiz = false;
+        status('Mix  ·  2 bits of entropy');
+        prompt(
+          'Even if you draw the same flavor twice, all four are possible next time.',
+          [['Try again', reset]],
+          true,
+        );
+      }
+      function reset() {
+        samples = [[], []];
+        choice = null;
+        quiz = false;
+        status('Cherry or mix?');
+        history.forEach((write) => write('·'));
+        prompt('Draw from each jar. Every candy in a jar has the same chance.', choices());
+      }
+      return {
+        reset,
+        tap({ x, y }) {
+          if (Math.abs(y - 0.52) > 2.1) return;
+          if (quiz) {
+            if (x > 0) win();
+            else wrong();
+          } else draw(Number(x > 0));
+        },
+        update(time, dt) {
+          age += dt;
+          jars.forEach((balls, j) =>
+            balls.forEach(
+              (ball) =>
+                (ball.scale.z =
+                  0.32 + (time && choice === j ? 0.13 * Math.sin(Math.min(1, age * 3) * Math.PI) : 0)),
+            ),
+          );
+        },
+      };
+    },
+  );
+
+export const lightStory = (ctx) =>
+  challenge(
+    ctx,
+    8,
+    'Random generation',
+    'The light show',
+    'A toy generator repeats its sequence when restarted with the same seed. The fresh lights use the browser’s secure random source, crypto.getRandomValues. Short patterns can repeat by chance.',
+    'We need a repeatable rehearsal and a surprise finale. Can you make the lights do both?',
+    'Test lights',
+    'Start show',
+    'The same seed replays the rehearsal. Fresh randomness keeps the finale a surprise.',
+    ({ tool, prompt, status, set }) => {
+      const showLights = range(6, (i) => oval(set.root, cream, (i - 2.5) * 0.81, 1.15, 2, 0.34));
+      showLights.forEach((bulb) => (bulb.visible = false));
+      const rows = ['Rehearsal', 'Replay', 'Finale'].map((name, r) => {
+        const y = 1.78 - r * 2.18;
+        sign(tool, name, 4.48, 0.76, 0, y + 0.53);
+        return range(6, (i) => {
+          const x = (i - 2.5) * 1.36;
+          const bulb = oval(tool, cream, x, y - 0.48, 0.3, 0.61, 0.61, 0.3);
+          const write = sign(tool, '·', 0.76, 0.75, x, y - 0.48, 0.65);
+          return { bulb, write };
+        });
+      });
+      let seed, age, lit;
+      function light(r, values) {
+        age = 0;
+        lit = r;
+        rows[r].forEach(({ bulb, write }, i) => {
+          const k = values[i];
+          bulb.material.color.setHex(colors[k] ?? 0x465b75);
+          write(symbols[k] ?? '·');
+        });
+      }
+      function rehearsal(r) {
+        const rng = seededRng(seed);
+        light(
+          r,
+          range(6, () => Math.floor(rng() * 4)),
+        );
+        status('Seed ' + seed + (r ? '  ·  same pattern' : ''));
+        if (!r)
+          prompt('Restart with the same seed to replay the rehearsal.', [
+            ['Replay seed', () => rehearsal(1)],
+          ]);
+        else
+          prompt('The rows match. Which source can give us a surprise finale?', [
+            ['Same seed', () => rehearsal(1)],
+            ['Fresh draw', finale],
+          ]);
+      }
+      function finale() {
+        light(
+          2,
+          Array.from(crypto.getRandomValues(new Uint8Array(6)), (v) => v % 4),
+        );
+        status('Fresh draw  ✦');
+        prompt(
+          'A fresh draw can change the pattern. Some lights may still match by chance.',
+          [
+            ['New seed', reset],
+            ['Redraw', finale],
+          ],
+          true,
+        );
+      }
+      function reset() {
+        seed = seed === undefined ? 42 : seed + 1;
+        light(1, []);
+        light(2, []);
+        rehearsal(0);
+      }
+      return {
+        reset,
+        tap({ y }) {
+          if (y > -1.6) rehearsal(1);
+          else if (lit !== 0) finale();
+        },
+        finish() {
+          showLights.forEach((lamp, i) => {
+            lamp.visible = true;
+            lamp.material.color.copy(rows[2][i].bulb.material.color);
+            lamp.material.emissive.copy(lamp.material.color).multiplyScalar(0.5);
+          });
+        },
+        update(time, dt) {
+          age += dt;
+          rows.forEach((row, r) =>
+            row.forEach(({ bulb }, i) => {
+              bulb.material.emissive
+                .copy(bulb.material.color)
+                .multiplyScalar(r === lit && time && Math.floor(age * 8) === i ? 0.85 : 0.12);
+            }),
+          );
+        },
+      };
+    },
+  );

@@ -155,17 +155,19 @@ walk there automatically. Enter a doorway to start its lesson. **City** returns
 to the street. Completed stories light up their doors and save a checkmark
 on this device. **All lessons** opens the full list at `#concepts`.
 
-The four stops are defined in `src/concepts/district.js`. The walking controls,
+The eight stops are defined in `src/concepts/district.js`. The walking controls,
 camera and route markers live in `src/concepts/city.js`.
 
 ## Adding a Concept Lab story
 
-The first four lessons share a surprise party at a treehouse. Players send
+The first eight lessons share a surprise party at a treehouse. Players send
 an invitation, find the cake, stamp a gift tag and count votes for a party
-badge. Each story opens independently at `#concept/1` through `#concept/4`. **Free play** skips the story and
+badge. Then they find a prize in the Toy Depot, print tickets at the Print Shop,
+choose surprise flavors at the Candy Bar and rehearse a light show at the Light Lab.
+Each story opens independently at `#concept/1` through `#concept/8`. **Free play** skips the story and
 **Restart** replays it.
 
-For a new story, follow the examples in `src/concepts/intro.js` and `src/concepts/party.js`.
+For a new story, follow the examples in `src/concepts/intro.js`, `src/concepts/party.js` and `src/concepts/quay.js`.
 
 1. Use `createStage` from `story.js` for the responsive camera, touch coordinates,
    lesson title and optional explanation. Put the interactive object in `lab.tool`.

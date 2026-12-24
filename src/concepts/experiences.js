@@ -6,8 +6,7 @@ import { substitutionStory, voteStory } from './party.js';
 import * as assets from '../world/assets.js';
 import * as labs from './labs.js';
 import { makeExperience, el, panelEl, labeled, button, mono, note, needsSubtle } from './framework.js';
-import { formatBig, keyspaceSize, humanDuration } from '../crypto/attack-models.js';
-import { caesar, caesarBruteForce } from '../crypto/toy.js';
+import { depotStory, printStory, candyStory, lightStory } from './quay.js';
 import { sha256Hex } from '../crypto/webcrypto.js';
 
 import { messageLab, wheelLab } from './intro.js';
@@ -18,148 +17,10 @@ export const EXPERIENCES = {
   3: substitutionStory,
   4: voteStory,
 
-  5: makeExperience({
-    num: 5,
-    title: 'Brute force',
-    objective: 'No cleverness, no math tricks — just try EVERY key until one fits. Its only enemy is how many keys exist.',
-    realWorld: 'The baseline attack every cipher must survive; key sizes (#6) are chosen to starve it.',
-    buildScene({ root }) {
-      for (let i = 0; i < 3; i++) {
-        const r = assets.robot(0xd9534f);
-        r.position.set(-4 + i * 1.5, 0, 0.8);
-        root.add(r);
-      }
-      const wheel = assets.cipherWheel();
-      wheel.position.set(3, 0, 0.5);
-      const board = assets.textBoard(4.4);
-      board.position.set(3.5, 1.6, -3);
-      board.userData.update(['GUESSING RIG', 'idle']);
-      root.add(wheel, board);
-      return { mainProp: wheel, board };
-    },
-    buildPanel(api, { board }) {
-      const wrap = panelEl();
-      const TEXT = 'MEET AT THE OLD BRIDGE';
-      let secret = 0;
-      let ct = null;
-      const out = mono();
-      const list = el('div');
-      wrap.append(
-        button('Scramble a message with a SECRET random shift', () => {
-          secret = 1 + Math.floor(Math.random() * 25);
-          ct = caesar(TEXT, secret);
-          out.textContent = `intercepted: "${ct}" (the shift is hidden)`;
-          list.replaceChildren();
-          board.userData.update(['GUESSING RIG', 'target acquired']);
-        }),
-        out,
-        button('Robots: try every single key', () => {
-          if (!ct) { out.textContent = 'scramble something first'; return; }
-          list.replaceChildren();
-          let tries = 0;
-          for (const { shift, candidate } of caesarBruteForce(ct)) {
-            tries++;
-            const hit = candidate === TEXT;
-            list.append(el('div', `lab-mono${hit ? ' lab-hit' : ''}`, `key ${String(shift).padStart(2)} → ${candidate.slice(0, 26)}${hit ? ' ← readable!' : ''}`));
-          }
-          board.userData.update(['GUESSING RIG', { text: 'CRACKED', color: '#ff6b6b' }, `${tries} keys tried`]);
-          list.append(note(`all ${tries} keys tried; exactly one produced readable words. The same attack on a 128-bit key needs ${formatBig(keyspaceSize(128))} tries — ${humanDuration(keyspaceSize(128) / 2 / 1e12)} at 10^12/sec (model). Brute force never gets smarter; it only gets starved.`));
-        }),
-        list,
-      );
-      return wrap;
-    },
-  }),
-
-  6: makeExperience({
-    num: 6,
-    title: 'Keyspace',
-    objective: 'Count the combinations: b bits means 2^b keys, and each extra bit doubles the robot army\'s work.',
-    realWorld: 'Why AES keys are 128/256 bits: brute force becomes slower than the lifetime of the universe.',
-    buildScene({ root }) {
-      const vault = assets.vault();
-      vault.position.set(4.5, 0, 0);
-      const board = assets.textBoard(5);
-      board.position.set(-1, 1.6, -3.5);
-      for (let i = 0; i < 3; i++) {
-        const r = assets.robot(0xd9534f);
-        r.position.set(-4.5 + i * 1.3, 0, 1);
-        r.rotation.y = Math.PI / 2;
-        root.add(r);
-      }
-      root.add(vault, board);
-      return { mainProp: vault, board };
-    },
-    buildPanel(api, { board }) {
-      return labs.keyspaceLab({
-        onChange: (b, r, avg) => board.userData.update([
-          `${b}-bit vault`,
-          { text: `${formatBig(keyspaceSize(b))} keys`, color: '#9fd0ff' },
-          humanDuration(avg).split(' (')[0],
-        ]),
-      });
-    },
-  }),
-
-  7: makeExperience({
-    num: 7,
-    title: 'Entropy',
-    objective: 'Two keys, same length — one picked from thousands of likely choices, one from an astronomical set.',
-    realWorld: 'Password managers generate random secrets precisely because humans pick from tiny, predictable sets.',
-    buildScene({ root }) {
-      const weakVault = assets.vault();
-      weakVault.scale.setScalar(0.7);
-      weakVault.position.set(-4.5, 0, 0);
-      const weakLabel = assets.makeLabel('Predictable key');
-      weakLabel.position.set(-4.5, 3.2, 0);
-      const strongVault = assets.vault();
-      strongVault.scale.setScalar(0.7);
-      strongVault.position.set(4.5, 0, 0);
-      const strongLabel = assets.makeLabel('Random key');
-      strongLabel.position.set(4.5, 3.2, 0);
-      const robot = assets.robot(0xd9534f);
-      robot.position.set(0, 0, 2.4);
-      root.add(weakVault, weakLabel, strongVault, strongLabel, robot);
-      return { mainProp: robot };
-    },
-    buildPanel() {
-      return labs.entropyLab();
-    },
-  }),
-
-  8: makeExperience({
-    num: 8,
-    title: 'Random generation',
-    objective: 'A seeded toy generator replays the same numbers on demand; the secure source never does.',
-    realWorld: 'Real keys and IVs come from the operating system\'s secure randomness (crypto.getRandomValues).',
-    buildScene({ root }) {
-      const toy = assets.cipherWheel();
-      toy.position.set(-4, 0, 0.5);
-      const toyLabel = assets.makeLabel('Seeded TOY generator');
-      toyLabel.position.set(-4, 2.4, 0.5);
-      const secure = assets.hashMachine();
-      secure.scale.setScalar(0.8);
-      secure.position.set(4, 0, 0);
-      const secureLabel = assets.makeLabel('SECURE generator');
-      secureLabel.position.set(4, 3.4, 0);
-      const board = assets.textBoard(5);
-      board.position.set(0, 1.6, -3.8);
-      board.userData.update(['RANDOMNESS LAB']);
-      root.add(toy, toyLabel, secure, secureLabel, board);
-      return { mainProp: board, board, toy };
-    },
-    buildPanel(api, { board, toy }) {
-      return labs.randomLab({
-        onRun: (kind, seq) => {
-          if (kind === 'seeded') toy.userData.innerDisc.rotation.y += 1.1;
-          board.userData.update([
-            kind === 'seeded' ? 'SEEDED (replayable)' : { text: 'SECURE (fresh)', color: '#58d68d' },
-            seq.slice(0, 6).join(' '),
-          ]);
-        },
-      });
-    },
-  }),
+  5: depotStory,
+  6: printStory,
+  7: candyStory,
+  8: lightStory,
 
   9: makeExperience({
     num: 9,

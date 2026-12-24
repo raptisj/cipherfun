@@ -339,8 +339,8 @@ await shot('47-concept-list');
 
 // A shared link loads the lab directly and its description fits on a phone.
 await page.setViewportSize({ width: 360, height: 640 });
-await page.goto('http://localhost:5173/#concept/6');
-await page.locator('#mission-title').filter({ hasText: 'Concept #6 — Keyspace' }).waitFor();
+await page.goto('http://localhost:5173/#concept/21');
+await page.locator('#mission-title').filter({ hasText: 'Concept #21 — Hash functions' }).waitFor();
 const preview = await page.locator('#mission-objective').evaluate((element) => ({
   height: element.clientHeight,
   fullHeight: element.scrollHeight,
@@ -351,10 +351,33 @@ if (Math.abs(preview.height - 2 * preview.lineHeight) > 1 || preview.fullHeight 
 }
 if (await page.locator('#dialogue').isVisible()) throw new Error('Concept still shows a center banner');
 await clickAction('Read full description');
-const drawer = page.getByRole('dialog', { name: 'Concept #6 — Keyspace' });
-await drawer.getByText('Why AES keys', { exact: false }).waitFor();
+const drawer = page.getByRole('dialog', { name: 'Concept #21 — Hash functions' });
+await drawer.getByText('File integrity checks', { exact: false }).waitFor();
 await page.keyboard.press('Escape');
 await drawer.waitFor({ state: 'hidden' });
+
+// Complete the second half of Birthday Quay and check the matching city doors.
+for (const [index, actions] of [
+  ['Start the hunt', 'Run robot', 'Take star'],
+  ['Try the printer', '+ Slot', '+ Slot', 'Print tickets'],
+  ['Taste test', 'Draw cherry', 'Draw mix', 'Mix', 'Pack sweets'],
+  ['Test lights', 'Replay seed', 'Fresh draw', 'Start show'],
+].entries()) {
+  await page.goto('http://localhost:5173/#city/' + (index + 5));
+  for (const name of actions) {
+    await page.getByRole('button', { name, exact: true }).click();
+  }
+  await clickAction('Back to city');
+  await page.locator('.city-route button').nth(index + 4).filter({ hasText: '✓' }).waitFor();
+}
+await page.locator('.city-route button').last().click();
+await page.waitForURL('**/#city/8');
+await clickAction('Free play');
+await clickAction('Replay seed');
+await clickAction('Fresh draw');
+await clickAction('Restart');
+await page.getByText('Test lights', { exact: true }).waitFor();
+
 await page.goto('http://localhost:5173/#concept/3');
 await page.getByText('Make a tag').waitFor();
 await page.reload();

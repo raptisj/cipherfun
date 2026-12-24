@@ -25,7 +25,11 @@ export const stops = [
     color: 0x8976cf,
     icon: '♥',
   },
-].map((s, i) => ({ ...s, x: i * 8 - 12, num: i + 1 }));
+  { name: 'Toy Depot', lesson: 'Brute force', task: 'Find the prize', color: 0x418ecb, icon: '⚙' },
+  { name: 'Print Shop', lesson: 'Keyspace', task: 'Print eight tickets', color: 0xd77932, icon: '◆' },
+  { name: 'Candy Bar', lesson: 'Entropy', task: 'Mix a surprise', color: 0xc55398, icon: '●' },
+  { name: 'Light Lab', lesson: 'Random generation', task: 'Light up the party', color: 0x397e85, icon: '✦' },
+].map((s, i, all) => ({ ...s, x: (i - (all.length - 1) / 2) * 8, num: i + 1 }));
 
 const wood = 0x663953,
   blue = 0x213452,
@@ -108,7 +112,7 @@ export function buildDistrict(root, completed) {
       for (let j = -1; j <= 1; j++)
         ball(j ? coral : honey, x + side * 0.94 + j * 0.38, 1.03, -2.25, 0.13, 0.14, 0.14);
     }
-    if (Math.abs(x) > 14) tree(x, 7.1);
+    if (Math.abs(x) > 29) tree(x, 7.1);
   }
   const doors = stops.map(({ x, name, num, color, icon }) => {
     const done = completed.includes(num);
@@ -117,7 +121,7 @@ export function buildDistrict(root, completed) {
     box(wall, x, 1.95, -4.75, 6.12, 3.9, 3.86);
     box(wood, x, 0.27, -4.75, 6.3, 0.52, 4);
     box(cream, x, 3.83, -4.75, 6.54, 0.34, 4.23);
-    if (num === 1 || num === 3) {
+    if (num % 2 === 1) {
       box(blue, x, 4.23, -4.8, 6.4, 0.53, 4.1);
       box(color, x, 4.53, -4.8, 6.62, 0.17, 4.3);
       box(wood, x + 1.94, 4.95, -5, 0.63, 1.27, 0.64);
@@ -131,7 +135,7 @@ export function buildDistrict(root, completed) {
         for (const b of [-1, 1])
           box(done ? 0xffef99 : glass, wx + a * 0.35, 1.6 + b * 0.42, -2.52, 0.61, 0.75, 0.08);
       box(wood, wx, 0.64, -2.52, 1.83, 0.18, 0.52);
-      if (num === 2 || num === 4) {
+      if (num % 2 === 0) {
         box(num === 2 ? coral : blue, x + s * 1.63, 4.42, -4.75, 3.66, 0.35, 4.58, -s * 0.34);
         for (let i = 0; i < 7; i++)
           box(wall, x + s * (0.13 + i * 0.235), 4.09 + i * -0.044, -4.8, 0.26, 1.66 - i * 0.16, 3.83);
@@ -160,6 +164,25 @@ export function buildDistrict(root, completed) {
       ball(cream, x, 5.89, -3.51, 0.66, 0.66, 0.07);
       box(blue, x, 6.1, -3.41, 0.09, 0.55, 0.09);
       box(blue, x + 0.17, 5.8, -3.41, 0.48, 0.09, 0.09, -0.42);
+    }
+    if (num === 5) {
+      box(blue, x, 5.25, -4, 2.1, 1.42, 1);
+      box(cream, x, 6.12, -4, 0.09, 0.55, 0.09);
+      ball(coral, x, 6.47, -4, 0.23, 0.23, 0.23);
+      for (const s of [-1, 1]) ball(mint, x + s * 0.47, 5.3, -3.47, 0.22, 0.29, 0.12);
+    } else if (num === 6) {
+      for (const s of [-1, 1]) {
+        box(cream, x + s * 0.52, 5.7, -4, 1.88, 1.13, 0.25, s * 0.28);
+        box(blue, x + s * 0.52, 5.7, -3.85, 0.94, 0.18, 0.1, s * 0.28);
+      }
+    } else if (num === 7) {
+      ball(coral, x, 5.33, -4, 0.95, 0.95, 0.92);
+      for (const s of [-1, 1]) box(honey, x + s * 1.22, 5.33, -4, 0.66, 1.04, 0.71, s * 0.5);
+    } else if (num === 8) {
+      box(blue, x, 5.25, -4, 1.08, 0.88, 0.93);
+      ball(glass, x, 6.2, -4, 0.94, 0.99, 0.94);
+      for (const s of [-1, 0, 1])
+        box(cream, x + s * 1.26, 7.66 - Math.abs(s) * 0.54, -4, 0.12, 0.58, 0.12, -s * 0.75);
     }
     const door = group(root, x - 0.75, 0, -2.47);
     const slab = place(

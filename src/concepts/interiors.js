@@ -6,7 +6,7 @@ import { stops } from './district.js';
 const walnut = 0x613a38,
   oak = 0xad6240,
   navy = 0x20304a;
-const wallColors = [0x88cfc7, 0xd99051, 0xffb49d, 0xa9a4da];
+const wallColors = [0x88cfc7, 0xd99051, 0xffb49d, 0xa9a4da, 0x93c6f4, 0xffdb94, 0xffbace, 0x5577a2];
 
 // The story camera faces forward. Splay the sides of the room so the floor,
 // ceiling and side walls are visible without tilting the touch controls.
@@ -133,7 +133,7 @@ export function interior(parent, num) {
       }
     }
     counter();
-  } else {
+  } else if (num === 4) {
     for (const s of [-1, 1]) {
       windowAt(2.08 * s);
       for (const x of [1.06, 3.14]) {
@@ -146,6 +146,47 @@ export function interior(parent, num) {
     box(room, walnut, 0, -0.25, 1.4, 2.64, 1.98, 1);
     box(room, color, 0, -0.22, 1.94, 2.29, 1.61, 0.12);
     box(room, honey, 0, 0.73, 1.45, 2.89, 0.16, 1.26);
+  } else {
+    counter();
+    windowAt(0);
+    for (const side of [-1, 1]) {
+      const x = side * 2.28;
+      box(room, walnut, x, 1.5, 0.18, 2.34, 2.11, 0.3);
+      box(room, navy, x, 1.5, 0.37, 2.17, 1.96, 0.14);
+      if (num === 5) {
+        box(room, color, x, 1.45, 0.65, 1.63, 1.17, 0.71);
+        box(room, navy, x, 1.51, 1.03, 1.31, 0.69, 0.1);
+        oval(room, coral, x, 2.22, 0.65, 0.16);
+        for (const s of [-1, 1]) oval(room, mint, x + s * 0.32, 1.54, 1.12, 0.13, 0.19, 0.09);
+      } else if (num === 6) {
+        for (let i = 0; i < 4; i++) {
+          const px = x + (i - 1.5) * 0.49;
+          box(room, [cream, mint, coral, honey][i], px, 1.39, 0.63, 0.4, 1.49, 0.45);
+          oval(room, cream, px, 2.13, 0.63, 0.2, 0.1, 0.22);
+          box(room, oak, px, 1.97, 0.88, 0.4, 0.14, 0.06);
+        }
+      } else if (num === 7) {
+        for (let i = -1; i <= 1; i++) {
+          const px = x + i * 0.65;
+          box(room, cream, px, 1.14, 0.6, 0.055, 1, 0.08);
+          oval(room, [coral, mint, honey][i + 1], px, 1.8, 0.6, 0.33, 0.41, 0.26);
+          oval(room, cream, px - 0.09, 1.93, 0.84, 0.065);
+        }
+      } else {
+        for (let i = -1; i <= 1; i++)
+          for (let j = -1; j <= 1; j++) {
+            const bulb = oval(
+              room,
+              [honey, mint, coral][(i + j + 3) % 3],
+              x + i * 0.66,
+              1.5 + j * 0.58,
+              0.57,
+              0.21,
+            );
+            bulb.material.emissive.copy(bulb.material.color).multiplyScalar(0.5);
+          }
+      }
+    }
   }
   const shade = place(
     room,

@@ -3,6 +3,7 @@ import { buildDistrict, stops } from './district.js';
 import { el, button } from './framework.js';
 import './city.css';
 
+const boundary = stops.at(-1).x + 4;
 const clamp = T.MathUtils.clamp;
 export function cityWalk(world, progress, position) {
   const done = progress.finishedStories;
@@ -101,7 +102,7 @@ export function cityWalk(world, progress, position) {
       if (shop) return walkTo(shop);
     }
     const ground = ray.ray.intersectPlane(yPlane, new T.Vector3());
-    if (ground) target = { x: clamp(ground.x, -16, 16), z: clamp(ground.z, -1.7, 6.45) };
+    if (ground) target = { x: clamp(ground.x, -boundary, boundary), z: clamp(ground.z, -1.7, 6.45) };
   }
   function release() {
     drag = null;
@@ -179,7 +180,7 @@ export function cityWalk(world, progress, position) {
       pos.z = -1.52 - Math.min(1, arrival * 2) * 1.15;
       if (reduced || arrival > 0.48) location.hash = 'city/' + entering.num;
     } else {
-      pos.x = clamp(pos.x + travel.x, -16, 16);
+      pos.x = clamp(pos.x + travel.x, -boundary, boundary);
       pos.z = clamp(pos.z + travel.y, -1.7, 6.45);
       if (target && Math.hypot(target.x - pos.x, target.z - pos.z) < 0.04) target = null;
       if (pos.z <= -1.42)
@@ -233,17 +234,19 @@ export function cityWalk(world, progress, position) {
     if (go.textContent !== action) {
       go.textContent = action;
       pins.forEach((pin, i) => pin.classList.toggle('current', stops[i] === suggested));
+      const pin = pins[suggested.num - 1];
+      route.scrollLeft = pin.offsetLeft - route.offsetLeft + (pin.offsetWidth - route.clientWidth) / 2;
     }
     const text =
       nearest || target?.stop
         ? suggested.lesson + ' · ' + suggested.task
         : done.length === stops.length
-          ? 'All four stops complete! The party is ready.'
+          ? 'All stops complete! The party is ready.'
           : welcome
             ? 'Help Alice plan Bob’s party. Tap a shop to walk there.'
             : 'Drag to walk · Tap a shop to enter';
     if (hint.textContent !== text) hint.textContent = text;
-    const edge = Math.max(0, 17 - camera.right * 0.66);
+    const edge = Math.max(0, boundary + 1 - camera.right * 0.66);
     focus.x = clamp(pos.x, -edge, edge);
     focus.z = pos.z * 0.49 - 1.99;
     camera.position.set(focus.x, 16, focus.z + 20);

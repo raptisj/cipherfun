@@ -359,3 +359,19 @@
 .party-board:not(.story-stage) {
   cursor: pointer;
 }
+.quay-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+.instrument .quay-actions button.action {
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: 15px;
+}
+@media (max-width: 375px), (max-height: 480px) {
+  .instrument .quay-actions button.action {
+    padding: 4px 7px;
+    font-size: 14px;
+  }
+}
