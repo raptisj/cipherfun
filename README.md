@@ -72,7 +72,7 @@ No backend, no accounts, no analytics — a fully static site.
   the adversary (eavesdrop, lock swapping, tampering, toy brute force). Each
   run reports what traveled, what Bob's checks decided, and what the adversary
   actually learned, all computed with real cryptography. No goals, no grades.
-- Deterministic discrete-event simulation engine with play/pause/step/speed controls;
+- Deterministic discrete-event simulation engine;
   animation is a pure projection of simulated time (frame rate never affects outcomes).
 - Progress and settings persist in `localStorage` (game remains playable without it).
 

@@ -31,6 +31,7 @@ function boot() {
   let world = null;
   let mission = null;
   let currentMissionId = null;
+  let currentConceptNum = null;
   applySettings();
 
   function applySettings() {
@@ -60,7 +61,6 @@ function boot() {
       engine.tick(dt);
       mover.update(engine.clock.time);
       mission?.update?.(dt);
-      hud.refreshTimeControls();
     });
     applySettings();
     // Test/diagnostics hook: GPU resource counters for the perf harness.
@@ -92,7 +92,7 @@ function boot() {
 
     $('start-screen').hidden = true;
     hud.show();
-    hud.bind(engine, {
+    hud.bind({
       onRestart: () => startMission(currentMissionId),
       onMenu: showMenu,
     });
@@ -137,7 +137,7 @@ function boot() {
 
     $('start-screen').hidden = true;
     hud.show();
-    hud.bind(engine, {
+    hud.bind({
       onRestart: startSandbox,
       onMenu: () => showMenu(),
     });
@@ -155,8 +155,6 @@ function boot() {
   }
 
   // --- Concept experiences (standalone 3D encyclopedia entries) ---
-  let currentConceptNum = null;
-
   function startConcept(num) {
     const concept = getConcept(num);
     if (!concept?.create) return;
@@ -180,9 +178,9 @@ function boot() {
 
     $('start-screen').hidden = true;
     hud.show();
-    hud.bind(engine, {
+    hud.bind({
       onRestart: () => startConcept(num),
-      onMenu: () => showMenu('concepts'),
+      onMenu: () => { window.location.hash = 'concepts'; },
     });
 
     mission = concept.create({
@@ -195,6 +193,26 @@ function boot() {
       settings: progress.settings,
       onComplete: () => {},
     });
+  }
+
+  function showLocation() {
+    const hash = window.location.hash;
+    const match = /^#concept\/(\d+)$/.exec(hash);
+    const concept = match && getConcept(Number(match[1]));
+    if (concept?.create) {
+      if (currentConceptNum !== concept.num) {
+        startConcept(concept.num);
+        $('mission-title').focus();
+      }
+    } else if (hash === '#concepts' || hash.startsWith('#concept/')) {
+      const previous = currentConceptNum;
+      showMenu('concepts');
+      const list = $('concept-list');
+      (list.querySelector(`a[href="#concept/${previous}"]`) ?? list.querySelector('a'))?.focus();
+    } else {
+      showMenu();
+      $('btn-play-game').focus();
+    }
   }
 
   function handleComplete(meta) {
@@ -258,7 +276,7 @@ function boot() {
     list.replaceChildren(
       ...CONCEPTS.map((c) => {
         const li = document.createElement('li');
-        const btn = document.createElement('button');
+        const item = document.createElement(c.create ? 'a' : 'button');
         const num = document.createElement('span');
         num.className = 'c-num';
         num.textContent = String(c.num);
@@ -267,26 +285,28 @@ function boot() {
         if (c.create && progress.exploredConceptNums.includes(c.num)) {
           name.classList.add('c-done');
         }
-        const badge = document.createElement('span');
-        badge.className = 'c-badge';
+        item.append(num, name);
         if (c.create) {
-          badge.classList.add('lab3d');
-          badge.textContent = '3D LAB';
-          btn.addEventListener('click', () => startConcept(c.num));
-        } else if (c.mission) {
-          badge.classList.add('in-mission');
-          badge.textContent = `IN ${c.mission.toUpperCase()}`;
-          btn.addEventListener('click', () => startMission(c.mission));
+          item.href = `#concept/${c.num}`;
         } else {
-          badge.classList.add('planned');
-          badge.textContent = 'PLANNED';
-          btn.disabled = true;
+          const badge = document.createElement('span');
+          const inMission = Boolean(c.mission);
+          badge.className = inMission ? 'c-badge in-mission' : 'c-badge planned';
+          badge.textContent = inMission ? `IN ${c.mission.toUpperCase()}` : 'PLANNED';
+          item.append(badge);
+          item.disabled = !inMission;
+        }
+        if (!c.create && c.mission) {
+          item.addEventListener('click', () => {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            startMission(c.mission);
+          });
         }
         const mech = document.createElement('span');
         mech.className = 'c-mech';
         mech.textContent = c.create && c.mission ? `${c.mechanic} · also in ${c.mission.toUpperCase()}` : c.mechanic;
-        btn.append(num, name, badge, mech);
-        li.append(btn);
+        item.append(mech);
+        li.append(item);
         return li;
       }),
     );
@@ -339,11 +359,8 @@ function boot() {
   });
   $('btn-missions').addEventListener('click', () => showPanel('missions'));
   $('btn-missions-back').addEventListener('click', () => showPanel('main'));
-  $('btn-concepts').addEventListener('click', () => {
-    refreshConceptList();
-    showPanel('concepts');
-  });
-  $('btn-concepts-back').addEventListener('click', () => showPanel('main'));
+  $('btn-concepts').addEventListener('click', () => { window.location.hash = 'concepts'; });
+  $('btn-concepts-back').addEventListener('click', () => { window.location.hash = ''; });
   $('btn-sandbox').addEventListener('click', startSandbox);
   $('btn-settings').addEventListener('click', () => showPanel('settings'));
   $('btn-settings-back').addEventListener('click', () => showPanel('main'));
@@ -372,7 +389,6 @@ function boot() {
     if (ev.type === EV.RESET) timeline.clear();
   });
 
-  refreshMenu();
-  showPanel('main');
-  $('btn-play-game').focus(); // keyboard users start ready to go
+  window.addEventListener('hashchange', showLocation);
+  showLocation();
 }

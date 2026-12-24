@@ -68,6 +68,7 @@ export function createWorld(canvas) {
   canvas.addEventListener('pointerdown', (e) => {
     downAt = { x: e.clientX, y: e.clientY };
   });
+  canvas.addEventListener('pointercancel', () => { downAt = null; });
   canvas.addEventListener('pointerup', (e) => {
     if (!downAt || !pickHandler) return;
     const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
@@ -81,6 +82,11 @@ export function createWorld(canvas) {
     for (const hit of hits) {
       let obj = hit.object;
       while (obj) {
+        if (obj.userData.activate) {
+          pickHandler(null, null);
+          obj.userData.activate();
+          return;
+        }
         if (obj.userData.inspect) {
           pickHandler(obj.userData.inspect, obj);
           return;
@@ -97,8 +103,9 @@ export function createWorld(canvas) {
 
   renderer.setAnimationLoop(() => {
     const dt = Math.min(frameClock.getDelta(), 0.1);
-    if (frameCallback) frameCallback(dt);
     controls.update();
+    camera.updateMatrixWorld();
+    if (frameCallback) frameCallback(dt);
     renderer.render(scene, camera);
   });
 

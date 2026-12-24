@@ -251,7 +251,7 @@ export const EXPERIENCES = {
       wrap.append(
         button('Issue a 30-second pass', () => {
           pass = registry.issue({ kind: 'access', issuer: 'identity-office', subject: 'you', audience: 'bank', scopes: ['balance:read'], issuedAt: api.engine.clock.time, lifetime: 30 });
-          add(`issued at t=${pass.issuedAt.toFixed(1)}, expires at t=${pass.expiresAt.toFixed(1)}. Watch the board — or fast-forward with the speed controls.`, true);
+          add(`issued at t=${pass.issuedAt.toFixed(1)}, expires at t=${pass.expiresAt.toFixed(1)}. Watch the board or jump to the expiry moment.`, true);
         }),
         button('Use the pass NOW', use),
         button('Jump to exactly the expiry moment', () => {
