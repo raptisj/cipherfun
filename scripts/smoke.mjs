@@ -362,8 +362,14 @@ await page.click('#btn-menu');
 await page.waitForSelector('#concept-panel:not([hidden])');
 await page.setViewportSize({ width: 1280, height: 800 });
 
-// The first two labs share a message and use direct controls.
+// Both stories are standalone and retain the original experiments in free play.
 await page.locator('#concept-list a').first().click();
+for (const name of ['Send invitation', 'Rewind ↶', 'Encrypt', 'Deliver to Charlie', 'Decrypt']) {
+  await page.getByRole('button', { name, exact: true }).click();
+}
+await page.getByText('Surprise saved!', { exact: true }).waitFor();
+if (await page.locator('.instrument output').textContent() !== 'TREEHOUSE') throw new Error('Invitation lost');
+await clickAction('Free play');
 await page.locator('.instrument input').fill('HELLO');
 await page.getByRole('button', { name: 'Encrypt', exact: true }).click();
 await page.getByRole('button', { name: 'Receiver →' }).click();
@@ -371,12 +377,19 @@ await page.getByRole('button', { name: 'Decrypt', exact: true }).click();
 await page.getByText('Unlocked!', { exact: false }).waitFor();
 if (await page.locator('.instrument output').innerText() !== 'HELLO') throw new Error('Message changed');
 await page.click('.instrument-next');
+await clickAction('Try the wheel');
+for (let i = 0; i < 3; i++) await page.getByLabel('Decrease shift').click();
+const answer = await page.locator('.pairs b:last-child').allTextContents();
+if (answer.join('') !== 'CAKE') throw new Error('Unexpected birthday clue');
+await clickAction('Open the door');
+await page.getByText('Surprise, Bob!', { exact: true }).waitFor();
+await clickAction('Free play');
 for (let i = 0; i < 3; i++) await page.getByLabel('Increase shift').click();
 const letters = await page.locator('.pairs b:last-child').allTextContents();
 if (letters.join('') !== 'KHOOR') throw new Error('Unexpected shift');
 await shot('48-concept-caesar');
 await page.click('#btn-restart');
-await page.getByLabel('H becomes H').waitFor();
+await page.getByRole('button', { name: 'Try the wheel' }).waitFor();
 await page.click('#btn-menu');
 
 // #21 Hash functions: avalanche microscope

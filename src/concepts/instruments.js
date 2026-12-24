@@ -7,7 +7,7 @@ const gold = 0xffbb47,
   teal = 0x279caa;
 const step = Math.PI / 13;
 
-function place(parent, obj, x, y, z) {
+export function place(parent, obj, x, y, z) {
   obj.position.set(x, y, z);
   parent.add(obj);
   return obj;
@@ -16,7 +16,7 @@ function part(parent, geometry, color, ...pos) {
   const mat = new T.MeshStandardMaterial({ color, roughness: 0.36, metalness: 0.23 });
   return place(parent, new T.Mesh(geometry, mat), ...pos);
 }
-function block(parent, color, w, h, depth, x, y, z, bevel = 0.08) {
+export function block(parent, color, w, h, depth, x, y, z, bevel = 0.08) {
   return part(parent, new RoundedBoxGeometry(w, h, depth, 3, bevel), color, x, y, z);
 }
 function disc(parent, color, radius, depth, ...pos) {
@@ -32,7 +32,7 @@ function screw(parent, x, y, z) {
 }
 
 // The lettering stays crisp at phone sizes without a mesh per glyph.
-function display(parent, w, h, x, y, z, resolution = 768) {
+export function display(parent, w, h, x, y, z, resolution = 768) {
   const canvas = document.createElement('canvas');
   canvas.width = resolution;
   canvas.height = Math.round((resolution * h) / w);
@@ -68,7 +68,7 @@ export function buildWheel(root) {
   disc(root, 0x193950, 1.86, 0.2, 0, 0, 0.42);
   rim(root, teal, 1.83, 0.045, 0, 0, 0.52);
   const paint = display(root, 9, 9, 0, 0, 0.56, innerWidth < 600 ? 768 : 1280);
-  return (shift, selected, angle) =>
+  return (shift, selected, angle, signed = shift) =>
     paint((c) => {
       for (let ring = 0; ring < 2; ring++) {
         const r = ring ? 2.96 : 3.97;
@@ -102,7 +102,7 @@ export function buildWheel(root) {
       c.fillText('SHIFT', 0, -0.87);
       c.fillStyle = '#ffd06a';
       c.font = 'bold 1.04px sans-serif';
-      c.fillText('+' + shift, 0, 0.02);
+      c.fillText((signed < 0 ? '−' : '+') + Math.abs(signed), 0, 0.02);
       c.fillStyle = 'white';
       c.font = 'bold 0.46px sans-serif';
       c.fillText(

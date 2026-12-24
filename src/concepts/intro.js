@@ -1,105 +1,19 @@
-import * as T from 'three';
 import { buildMachine, buildWheel } from './instruments.js';
 import { el, button } from './framework.js';
 import { aesEncrypt, aesDecrypt, generateAesKey, hasSubtle, toHex } from '../crypto/webcrypto.js';
 import { caesar } from '../crypto/toy.js';
-import './intro.css';
-
-function intro({ world, hud, settings, onNext }, num, title, explanation) {
-  hud.setMission(`Concept #${num} — ${title}`, '');
-  hud.setObjectives([]);
-  hud.say(null);
-  const overlay = document.getElementById('hud');
-  overlay.classList.add('intro');
-  const panel = el('section', 'model-panel instrument');
-  const header = el('div', 'instrument-title');
-  const info = button('ⓘ', () => dialog.showModal());
-  info.setAttribute('aria-label', 'About this concept');
-  const dialog = el('dialog');
-  dialog.append(
-    el('h2', null, title),
-    el('p', null, explanation),
-    button('Got it', () => dialog.close()),
-  );
-  header.append(el('small', null, 'CONCEPT LAB   /   0' + num), el('h1', null, title), info);
-  const stage = el('div', 'instrument-stage');
-  const controls = el('div', 'instrument-controls');
-  const hint = el('div', 'instrument-hint');
-  hint.setAttribute('role', 'status');
-  const next = button('Next →', onNext);
-  next.className = 'instrument-next';
-  const frame = el('div', 'instrument-frame');
-  frame.append(stage);
-  panel.append(header, frame, controls, next, dialog);
-  hud.setActions([{ element: panel }]);
-
-  const camera = new T.OrthographicCamera(-5, 5, 5, -5, 0.1, 80);
-  camera.position.z = 20;
-  world.setLabCamera(camera);
-  const light = new T.DirectionalLight(0xfff4dd, 2.25);
-  light.position.set(-5, 6, 9);
-  const edge = new T.DirectionalLight(0x84cdff, 2);
-  edge.position.set(3, 3, -4);
-  world.root.add(light, edge);
-  const reduce = settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Match ten world units to the square play area, including after orientation changes.
-  function fit() {
-    const rect = stage.getBoundingClientRect();
-    const scale = 10 / rect.width;
-    const x = rect.left + rect.width / 2,
-      y = rect.top + rect.height / 2;
-    camera.left = -x * scale;
-    camera.right = (innerWidth - x) * scale;
-    camera.top = y * scale;
-    camera.bottom = (y - innerHeight) * scale;
-    camera.updateProjectionMatrix();
-  }
-  const observer = new ResizeObserver(fit);
-  observer.observe(frame);
-  observer.observe(stage);
-  observer.observe(panel);
-  fit();
-  function point(e) {
-    const rect = stage.getBoundingClientRect();
-    return {
-      x: ((e.clientX - rect.left) * 10) / rect.width - 5,
-      y: 5 - ((e.clientY - rect.top) * 10) / rect.height,
-    };
-  }
-  const input = el('input');
-  input.value = 'HELLO';
-  input.placeholder = 'Message';
-  input.setAttribute('aria-label', 'Message');
-  input.autocomplete = 'off';
-  input.spellcheck = false;
-  return {
-    stage,
-    controls,
-    hint,
-    input,
-    reduce,
-    point,
-    mission: {
-      meta: { id: 'c' + num, title },
-      dispose() {
-        observer.disconnect();
-        dialog.close();
-        world.setLabCamera(null);
-        overlay.classList.remove('intro');
-        hud.clearActions();
-      },
-    },
-  };
-}
+import { createStage, createStory } from './story.js';
+import { birthdaySet } from './birthday.js';
 
 export function messageLab(ctx) {
-  const { stage, controls, hint, input, reduce, point, mission } = intro(
+  const lab = createStage(
     ctx,
     1,
     'Plaintext & ciphertext',
     'Plaintext is the original message. Encryption turns it into ciphertext. The receiver uses the same secret key to recover the message. This machine uses AES-GCM and shows the first few bytes in hexadecimal.',
   );
-  const machine = buildMachine(ctx.world.root);
+  const { stage, controls, hint, input, reduce, point, mission } = lab;
+  const machine = buildMachine(lab.tool);
   const views = el('div', 'instrument-row');
   const row = el('div', 'instrument-row');
   const act = button('Encrypt', transform);
@@ -119,6 +33,90 @@ export function messageLab(ctx) {
     return tab;
   });
   let view = 0;
+  const story = createStory(lab, {
+    title: 'The secret invitation',
+    steps: ['Send', 'Rewind', 'Encrypt', 'Deliver', 'Unlock', 'Celebrate'],
+    build: birthdaySet,
+    onNext: ctx.onNext,
+    onExplore() {
+      drag = null;
+      machine.feed(0);
+      machine.key.position.set(0, -3.78, 2);
+      input.value = 'HELLO';
+      input.readOnly = false;
+      parcel = null;
+      decoded = undefined;
+      show(0);
+    },
+  });
+  const { set, beat, animate } = story;
+  function send() {
+    animate(
+      0.82,
+      (t) => {
+        set.note.position.x = -2.8 * (1 - t);
+        set.note.position.y = 0.04 + Math.sin(t * Math.PI) * 0.65;
+      },
+      () => {
+        set.show('caught', 'TREEHOUSE!');
+        beat(1, 'Bob', 'A party at the treehouse? I saw that!', 'Rewind ↶', rewind);
+      },
+    );
+  }
+  function rewind() {
+    animate(
+      0.52,
+      (t) => (set.note.position.x = -2.8 * t),
+      () => {
+        input.value = 'TREEHOUSE';
+        input.readOnly = true;
+        show(0);
+        beat(2, 'Alice', 'Hide the address before Bob peeks.', null, null, {
+          tool: true,
+          hint: 'Slide the invitation down or tap Encrypt.',
+        });
+      },
+    );
+  }
+  function delivered() {
+    set.show('puzzled', output.textContent);
+    beat(3, 'Alice', 'Sending the locked invitation…');
+    animate(
+      0.86,
+      (t) => {
+        set.note.position.x = -2.8 * (1 - t);
+        set.note.position.y = 0.04 + Math.sin(t * Math.PI) * 0.65;
+      },
+      actionsReady,
+    );
+    function actionsReady() {
+      beat(3, 'Bob', 'What does that even say?', 'Deliver to Charlie', () => {
+        animate(
+          0.58,
+          (t) => (set.note.position.x = 2.8 * t),
+          () => {
+            show(2);
+            beat(4, 'Charlie', 'I have the secret key!', null, null, {
+              tool: true,
+              hint: 'Slide the gold key up to the lock.',
+            });
+          },
+        );
+      });
+    }
+  }
+  function saved() {
+    set.show('saved', decoded);
+    beat(
+      5,
+      'Surprise saved!',
+      'Charlie unlocked TREEHOUSE. Bob saw ciphertext.',
+      'Find the cake →',
+      ctx.onNext,
+      { complete: true },
+    );
+  }
+
   function show(index) {
     view = index;
     const locked = index === 1 || (index === 2 && decoded === undefined);
@@ -131,7 +129,12 @@ export function messageLab(ctx) {
     output.textContent = text;
     output.hidden = index === 0;
     input.hidden = index !== 0;
-    views.hidden = !parcel;
+    views.hidden = story.playing || !parcel;
+    if (story.playing && hasSubtle()) {
+      hint.hidden = true;
+      input.hidden = true;
+      output.hidden = true;
+    } else hint.hidden = false;
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)));
     act.textContent =
       index === 0 ? 'Encrypt' : index === 1 ? 'Receiver →' : locked ? 'Decrypt' : 'New message';
@@ -165,10 +168,12 @@ export function messageLab(ctx) {
       return;
     }
     busy = true;
+    lab.next.disabled = true;
     input.disabled = act.disabled = true;
     tabs.forEach((t) => (t.disabled = true));
     const finish = () => {
       busy = false;
+      lab.next.disabled = false;
       input.disabled = false;
       tabs.forEach((t) => (t.disabled = false));
       mission.update = null;
@@ -193,18 +198,28 @@ export function messageLab(ctx) {
         if (t === 1) {
           finish();
           act.disabled = false;
+          if (story.playing) {
+            if (encrypt) delivered();
+            else saved();
+          }
         }
       };
     } catch {
       finish();
       show(view);
+      hint.hidden = false;
       hint.textContent = 'Could not process the message. Try again.';
     }
   }
   stage.onpointerdown = (e) => {
-    if (busy || drag || !e.isPrimary) return;
+    if (!lab.tool.visible || busy || drag || !e.isPrimary) return;
     const { x, y } = point(e);
-    if (view === 0 && y > 1 && Math.abs(x) < 2.7) return input.focus();
+    if (view === 0 && y > 1 && Math.abs(x) < 2.7) {
+      if (!story.playing) return input.focus();
+      stage.setPointerCapture(e.pointerId);
+      drag = { x, y, paper: true };
+      return;
+    }
     if (!machine.key.visible || y > -2.72 || Math.abs(x) > 2) return;
     stage.setPointerCapture(e.pointerId);
     drag = { x, y };
@@ -212,29 +227,39 @@ export function messageLab(ctx) {
   stage.onpointermove = (e) => {
     if (!drag || !stage.hasPointerCapture(e.pointerId)) return;
     const { x, y } = point(e);
+    if (drag.paper) return machine.feed(Math.max(0, Math.min(0.46, (drag.y - y) * 0.2)));
     machine.key.position.set(x - drag.x, y - drag.y - 3.78, 2.5);
   };
   stage.onpointerup = stage.onpointercancel = (e) => {
     if (!drag || !stage.hasPointerCapture(e.pointerId)) return;
     const { x, y } = point(e);
     const tap = Math.hypot(x - drag.x, y - drag.y) < 0.28;
+    if (drag.paper) {
+      const dropped = drag.y - y > 0.8;
+      drag = null;
+      machine.feed(0);
+      if (e.type === 'pointerup' && (tap || dropped)) act.click();
+      return;
+    }
     drag = null;
     machine.key.position.set(0, -3.78, 2);
     if (e.type === 'pointerup' && view === 2 && machine.key.visible && (tap || Math.hypot(x, y + 1) < 1.65))
       act.click();
   };
-  show(0);
-  return mission;
+  set.show('send', 'TREEHOUSE');
+  beat(0, 'Alice', 'Invite Charlie to Bob’s surprise party.', 'Send invitation', send);
+  return story.mission;
 }
 
 export function wheelLab(ctx) {
-  const { stage, controls, hint, input, reduce, point, mission } = intro(
+  const lab = createStage(
     ctx,
     2,
     'Caesar cipher',
     'Each letter moves the same number of places. After Z comes A. Turn back to zero to undo the shift. This historical cipher has only 26 settings and is unsafe for secrets.',
   );
-  const paint = buildWheel(ctx.world.root);
+  const { stage, controls, hint, input, reduce, point, mission } = lab;
+  const paint = buildWheel(lab.tool);
   const row = el('div', 'instrument-row');
   const pairs = el('div', 'instrument-row pairs');
   const minus = button('−', () => move(-1)),
@@ -251,6 +276,43 @@ export function wheelLab(ctx) {
     angle = 0,
     selected = 'H',
     drag;
+  const story = createStory(lab, {
+    title: 'The treehouse clue',
+    steps: ['Clue', 'Turn', 'Solve', 'Celebrate'],
+    build: birthdaySet,
+    onNext: ctx.onNext,
+    onExplore() {
+      row.hidden = false;
+      input.value = 'HELLO';
+      input.readOnly = false;
+      input.hidden = false;
+      hint.hidden = false;
+      position = angle = 0;
+      selected = 'H';
+      moved = false;
+      drag = null;
+      refresh();
+    },
+  });
+  const { set, beat } = story;
+  function puzzle() {
+    input.value = 'FDNH';
+    input.readOnly = true;
+    input.hidden = true;
+    hint.hidden = true;
+    selected = 'F';
+    beat(1, 'Charlie', 'Turn back until the letters spell a treat.', null, null, {
+      tool: true,
+      hint: 'Tap − to move each letter back one place.',
+    });
+    refresh();
+  }
+  function celebrate() {
+    set.show('win');
+    beat(3, 'Surprise, Bob!', 'CAKE  →  +3  →  FDNH  →  −3  →  CAKE', 'Next →', ctx.onNext, {
+      complete: true,
+    });
+  }
   function refresh() {
     const shift = ((position % 26) + 26) % 26;
     hint.textContent = !moved
@@ -261,6 +323,22 @@ export function wheelLab(ctx) {
           ? 'Try +3. Watch both rows.'
           : 'Turn back to 0 to undo the shift.';
     const cipher = caesar(input.value, shift);
+    const signed = story.playing && shift > 12 ? shift - 26 : shift;
+    if (story.playing && moved) {
+      if (cipher === 'CAKE') {
+        row.hidden = true;
+        drag = null;
+        beat(2, 'Charlie', 'CAKE! Every letter moved back three.', 'Open the door', celebrate, {
+          tool: true,
+        });
+      } else {
+        beat(1, 'Charlie', 'What sweet treat is hiding here?', null, null, {
+          tool: true,
+          hint: 'Try three steps back from FDNH.',
+        });
+      }
+    }
+    pairs.classList.toggle('solved', story.playing && cipher === 'CAKE');
     pairs.replaceChildren(
       ...Array.from(input.value, (letter, i) => {
         const pair = button('', () => select(letter));
@@ -280,7 +358,7 @@ export function wheelLab(ctx) {
       Array.from(pairs.children).forEach((b, i) =>
         b.setAttribute('aria-pressed', String(input.value[i] === selected)),
       );
-      paint(shift, selected.charCodeAt(0) - 65, angle);
+      paint(shift, selected.charCodeAt(0) - 65, angle, signed);
     }
     if (angle === target) {
       mission.update = null;
@@ -292,7 +370,7 @@ export function wheelLab(ctx) {
         angle = target;
         mission.update = null;
       }
-      paint(shift, selected.charCodeAt(0) - 65, angle);
+      paint(shift, selected.charCodeAt(0) - 65, angle, signed);
     };
   }
   function move(delta) {
@@ -306,7 +384,7 @@ export function wheelLab(ctx) {
     refresh();
   };
   stage.onpointerdown = (e) => {
-    if (drag || !e.isPrimary) return;
+    if (row.hidden || !lab.tool.visible || drag || !e.isPrimary) return;
     const { x, y } = point(e);
     if (Math.hypot(x, y) < 0.7) return;
     stage.setPointerCapture(e.pointerId);
@@ -326,6 +404,7 @@ export function wheelLab(ctx) {
   stage.onpointerup = stage.onpointercancel = (e) => {
     if (e.isPrimary) drag = null;
   };
-  refresh();
-  return mission;
+  set.show('clue', 'FDNH');
+  beat(0, 'Charlie', 'A clue on the door to Bob’s party!', 'Try the wheel', puzzle);
+  return story.mission;
 }

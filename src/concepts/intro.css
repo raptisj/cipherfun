@@ -225,3 +225,113 @@
     font-size: 14px;
   }
 }
+.story-dock,
+.story-controls {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: min(100%, 410px);
+}
+.story-progress {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+.story-progress i {
+  width: 20px;
+  height: 4px;
+  background: #38506a;
+  border-radius: 4px;
+}
+.story-progress .lit {
+  background: #65dec9;
+}
+.story-caption {
+  display: grid;
+  gap: 4px;
+  background: #19304b;
+  border: 1px solid #335575;
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.story-caption strong {
+  color: #81e7d4;
+  font-size: 14px;
+}
+.story-stage,
+.story-stage:active {
+  cursor: default;
+  touch-action: auto;
+}
+.story-controls .primary,
+.story-controls:not([hidden]) + .instrument-controls .primary {
+  min-width: 148px;
+}
+.story-controls:not([hidden]) + .instrument-controls .instrument-row:last-child {
+  gap: 24px;
+}
+.story-controls:not([hidden]) + .instrument-controls .instrument-row:last-child button:not(.primary) {
+  font-size: 26px;
+  min-width: 72px;
+}
+.instrument .pairs.solved button {
+  background: #13473f;
+  border-color: #76f6b8;
+}
+.instrument .solved b:last-child {
+  color: #91ffbc;
+}
+@media (max-height: 680px) {
+  .story-caption {
+    font-size: 14px;
+    padding: 6px 12px;
+    gap: 1px;
+  }
+  .story-progress {
+    margin-top: 4px;
+  }
+  .story-dock,
+  .story-controls {
+    gap: 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 370px) {
+  .story-progress {
+    display: none;
+  }
+  .story-caption {
+    font-size: 13px;
+    padding: 4px 8px;
+    display: block;
+  }
+  .story-caption strong {
+    display: none;
+  }
+  .instrument .pairs button {
+    font-size: 17px;
+  }
+  .instrument .pairs {
+    min-height: 60px;
+  }
+}
+.story-controls .instrument-row[inert] {
+  opacity: 0.55;
+}
+.story-dock:has(.pairs.solved) .story-controls {
+  display: contents;
+}
+.story-dock:has(.pairs.solved) .story-controls .instrument-row {
+  order: 1;
+}
+@media (orientation: landscape) and (max-width: 620px) {
+  .story-controls .primary {
+    min-width: 0;
+  }
+  .story-controls .instrument-row {
+    gap: 4px;
+  }
+}
