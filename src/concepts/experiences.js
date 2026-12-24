@@ -2,7 +2,7 @@
 // assets plus an interactive control panel. Same contract as missions
 // (create(ctx) → { meta, dispose }), driven by the shared engine and HUD.
 
-import { Vector3 } from 'three';
+import { substitutionStory, voteStory } from './party.js';
 import * as assets from '../world/assets.js';
 import * as labs from './labs.js';
 import { makeExperience, el, panelEl, labeled, button, mono, note, needsSubtle } from './framework.js';
@@ -15,6 +15,8 @@ import { messageLab, wheelLab } from './intro.js';
 export const EXPERIENCES = {
   1: messageLab,
   2: wheelLab,
+  3: substitutionStory,
+  4: voteStory,
 
   5: makeExperience({
     num: 5,
@@ -66,70 +68,6 @@ export const EXPERIENCES = {
         list,
       );
       return wrap;
-    },
-  }),
-
-  3: makeExperience({
-    num: 3,
-    title: 'Substitution cipher',
-    objective: 'A substitution cipher uses one alphabet to replace another. There are 26! possible alphabets, yet repeated words still produce repeated ciphertext, which gives frequency analysis a clue.',
-    realWorld: 'Classic newspaper cryptograms; broken for centuries by frequency analysis.',
-    buildScene({ root }) {
-      const machine = assets.hashMachine();
-      const board = assets.textBoard(6.5);
-      board.position.set(0, 1.8, -3);
-      root.add(machine, board);
-      return { mainProp: machine, machine, board };
-    },
-    buildPanel(api, { machine, board }) {
-      const controls = labs.substitutionLab({
-        onChange: ({ ciphertext, pairs, showDesign }) => {
-          board.userData.update(showDesign
-            ? ['ALPHABET', ...[0, 9, 18].map((start) => pairs.slice(start, start + 9).join(' '))]
-            : ['CIPHERTEXT', ...(ciphertext.match(/.{1,14}/gs) ?? ['—'])]);
-        },
-      });
-      machine.userData.activate = controls.randomize;
-      board.userData.activate = controls.toggleDesign;
-
-      const anchor = new Vector3();
-      const { camera, renderer } = api.world;
-      api.onUpdate = () => {
-        const tray = controls.element.parentElement;
-        if (!tray) return;
-        machine.localToWorld(anchor.set(0, 0, 1)).project(camera);
-        const x = (anchor.x + 1) * renderer.domElement.clientWidth / 2 - tray.offsetLeft;
-        const y = (1 - anchor.y) * renderer.domElement.clientHeight / 2 - tray.offsetTop;
-        const width = controls.element.offsetWidth;
-        const height = controls.element.offsetHeight;
-        const left = Math.max(0, Math.min(x - width / 2, tray.clientWidth - width));
-        const top = Math.max(0, Math.min(y + 8, tray.clientHeight - height));
-        controls.element.style.transform = `translate(${left}px, ${top}px)`;
-      };
-      return controls.element;
-    },
-  }),
-
-  4: makeExperience({
-    num: 4,
-    title: 'Frequency analysis',
-    objective: 'Count symbols in a scrambled note: English habits (E, T, A…) shine straight through a substitution cipher.',
-    realWorld: 'How substitution ciphers were broken for 1,000+ years, long before computers.',
-    buildScene({ root }) {
-      const spy = assets.spy();
-      spy.position.set(-2.5, 0, 0.5);
-      const label = assets.makeLabel('The detective');
-      label.position.set(-2.5, 2.4, 0.5);
-      const board = assets.textBoard(5);
-      board.position.set(1.5, 1.6, -2);
-      board.userData.update(['SYMBOL HISTOGRAM', 'count the letters']);
-      root.add(spy, label, board);
-      return { mainProp: board, board };
-    },
-    buildPanel(api, { board }) {
-      return labs.frequencyLab({
-        onReveal: () => board.userData.update([{ text: 'CRACKED', color: '#58d68d' }, 'habits beat secrecy']),
-      });
     },
   }),
 

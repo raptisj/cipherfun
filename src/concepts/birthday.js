@@ -112,7 +112,7 @@ export function birthdaySet(root) {
     note.visible = !!text;
     if (text) write(text);
     note.position.set(state === 'send' ? -2.8 : 0, state === 'clue' ? 1.5 : 0.04, 3.6);
-    party.visible = state === 'win' || state === 'saved';
+    party.visible = ['win', 'saved', 'badges', 'wrapped'].includes(state);
     cake.visible = state === 'win';
     bob.smile.rotation.z = state === 'puzzled' ? 0 : Math.PI;
     bob.base.visible = state !== 'clue' && state !== 'saved';
@@ -145,5 +145,5 @@ export function birthdaySet(root) {
     }
     confetti.instanceMatrix.needsUpdate = true;
   }
-  return { show, update, note, dispose: () => confetti.dispose() };
+  return { show, update, note, root, friends, dispose: () => confetti.dispose() };
 }

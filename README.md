@@ -149,11 +149,12 @@ scripts/     headless browser smoke test (plays everything end to end)
 
 ## Adding a Concept Lab story
 
-The first two lessons share a surprise party at a treehouse. Open either
-`#concept/1` or `#concept/2` directly. **Free play** skips the story and
+The first four lessons share a surprise party at a treehouse. Players send
+an invitation, find the cake, stamp a gift tag and count votes for a party
+badge. Each story opens independently at `#concept/1` through `#concept/4`. **Free play** skips the story and
 **Restart** replays it.
 
-For a new story, follow the examples in `src/concepts/intro.js`.
+For a new story, follow the examples in `src/concepts/intro.js` and `src/concepts/party.js`.
 
 1. Use `createStage` from `story.js` for the responsive camera, touch coordinates,
    lesson title and optional explanation. Put the interactive object in `lab.tool`.

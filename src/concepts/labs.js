@@ -85,44 +85,6 @@ export function substitutionLab({ onChange }) {
   return { element: panel, randomize: () => randomize.click(), toggleDesign: () => design.click() };
 }
 
-// --- #4: Frequency analysis ---
-const FREQ_PLAIN = 'THE QUICK SPY SENT ANOTHER SECRET LETTER TO THE OLD TOWER BEFORE THE GATE CLOSED AND THE SOLDIERS RETURNED TO THE EASTERN BRIDGE';
-export function frequencyLab({ onReveal = () => {} } = {}) {
-  const wrap = panel();
-  const rng = seededRng(42);
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-  const pool = [...A];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const map = Object.fromEntries(A.map((c, i) => [c, pool[i]]));
-  const cipher = [...FREQ_PLAIN].map((c) => map[c] ?? c).join('');
-
-  wrap.append(el('div', 'model-note', 'Intercepted note (substitution cipher):'), mono(cipher.slice(0, 66)), mono(cipher.slice(66)));
-  const counts = {};
-  for (const c of cipher) if (/[A-Z]/.test(c)) counts[c] = (counts[c] ?? 0) + 1;
-  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const max = sorted[0][1];
-  for (const [c, n] of sorted) {
-    const row = el('div', 'lab-bar-row');
-    row.append(el('span', 'lab-mono', `${c} `));
-    const bar = el('span', 'lab-bar');
-    bar.style.width = `${(n / max) * 200}px`;
-    row.append(bar, el('span', 'model-note', ` ${n}`));
-    wrap.append(row);
-  }
-  wrap.append(
-    el('div', 'model-note', 'English letters by frequency: E T A O I N S H R D L… Match the tallest bars to E and T and the cipher starts to crumble.'),
-    button('Reveal the plaintext', (b) => {
-      b.after(mono(FREQ_PLAIN.slice(0, 66)), mono(FREQ_PLAIN.slice(66)));
-      b.remove();
-      onReveal();
-    }),
-  );
-  return wrap;
-}
-
 // --- #6: Keyspace ---
 export function keyspaceLab({ onChange = () => {} } = {}) {
   const wrap = panel();

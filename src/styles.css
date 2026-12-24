@@ -341,21 +341,12 @@ button.action.wrong { border-color: var(--bad); }
   margin: 10px 10px 0;
 }
 .concept-hud #action-tray { grid-row: 3; position: static; padding: 8px 12px; }
-.concept-hud #action-tray:has(.substitution-console) {
-  grid-row: 2;
-  position: relative;
-  display: block;
-  padding: 0;
-  pointer-events: none;
-}
 .substitution-console {
-  position: absolute;
-  top: 0;
-  left: 0;
+  justify-self: center;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  width: min(360px, calc(100% - 24px));
+  width: min(360px, 100%);
   padding: 8px;
   box-sizing: border-box;
   background: var(--panel-bg);
@@ -410,8 +401,6 @@ button.action.wrong { border-color: var(--bad); }
   word-break: break-all;
 }
 .lab-hit { color: var(--good); font-weight: 700; }
-.lab-bar-row { display: flex; align-items: center; gap: 4px; }
-.lab-bar { display: inline-block; height: 10px; background: var(--accent); border-radius: 3px; }
 .lab input[type='number'] {
   background: #10141c;
   color: var(--text);

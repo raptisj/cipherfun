@@ -13,8 +13,8 @@ const EXPERIENCES = { ...BASE, ...CORE, ...IDENTITY, ...ADVANCED, ...MCRYPTO, ..
 const ROWS = [
   [1, 'Plaintext/ciphertext', 'Encryption machine'],
   [2, 'Caesar cipher', 'Alphabet wheel'],
-  [3, 'Substitution cipher', 'Symbol replacement machine'],
-  [4, 'Frequency analysis', 'Symbol histogram detective'],
+  [3, 'Substitution cipher', 'Gift tag stamps'],
+  [4, 'Frequency analysis', 'Party vote histogram'],
   [5, 'Brute force', 'Guessing robots'],
   [6, 'Keyspace', 'Vault combination count'],
   [7, 'Entropy', 'Predictable vs random key generator'],

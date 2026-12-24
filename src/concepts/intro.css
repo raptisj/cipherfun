@@ -335,3 +335,27 @@
     gap: 4px;
   }
 }
+.instrument .party-choices {
+  gap: 12px;
+}
+.instrument .party-choices button.action {
+  min-width: 68px;
+  font-size: 26px;
+  padding: 4px 12px;
+}
+.instrument .substitution-console button {
+  font-size: 14px;
+  padding: 5px;
+}
+.instrument .substitution-console input {
+  font-size: 16px;
+}
+.instrument .substitution-console output {
+  width: 100%;
+  height: auto;
+  font-size: 15px;
+  padding: 4px;
+}
+.party-board:not(.story-stage) {
+  cursor: pointer;
+}

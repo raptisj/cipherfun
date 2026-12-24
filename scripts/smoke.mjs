@@ -333,8 +333,8 @@ await shot('47-concept-list');
 
 // A shared link loads the lab directly and its description fits on a phone.
 await page.setViewportSize({ width: 360, height: 640 });
-await page.goto('http://localhost:5173/#concept/3');
-await page.getByText('Concept #3 — Substitution cipher', { exact: true }).waitFor();
+await page.goto('http://localhost:5173/#concept/6');
+await page.locator('#mission-title').filter({ hasText: 'Concept #6 — Keyspace' }).waitFor();
 const preview = await page.locator('#mission-objective').evaluate((element) => ({
   height: element.clientHeight,
   fullHeight: element.scrollHeight,
@@ -345,11 +345,21 @@ if (Math.abs(preview.height - 2 * preview.lineHeight) > 1 || preview.fullHeight 
 }
 if (await page.locator('#dialogue').isVisible()) throw new Error('Concept still shows a center banner');
 await clickAction('Read full description');
-const drawer = page.getByRole('dialog', { name: 'Concept #3 — Substitution cipher' });
-await drawer.getByText('Classic newspaper cryptograms', { exact: false }).waitFor();
+const drawer = page.getByRole('dialog', { name: 'Concept #6 — Keyspace' });
+await drawer.getByText('Why AES keys', { exact: false }).waitFor();
 await page.keyboard.press('Escape');
 await drawer.waitFor({ state: 'hidden' });
+await page.goto('http://localhost:5173/#concept/3');
+await page.getByText('Make a tag').waitFor();
 await page.reload();
+await clickAction('Make a tag');
+await clickAction('Diamond');
+await page.getByText('Check the key for B.', { exact: false }).waitFor();
+for (const name of ['Star', 'Heart', 'Star', 'Wrap it']) {
+  await page.getByRole('button', { name, exact: true }).click();
+}
+await page.getByText('Gift ready!').waitFor();
+await clickAction('Free play');
 await page.getByRole('textbox', { name: 'Message' }).fill('HELLO HELLO');
 const ciphertext = page.getByLabel('Ciphertext');
 const before = await ciphertext.textContent();
@@ -358,6 +368,19 @@ if (await ciphertext.textContent() === before) throw new Error('Shuffle did not 
 await clickAction('Reveal the machine design');
 await page.getByRole('button', { name: 'Hide the machine design', expanded: true }).waitFor();
 if (await page.locator('#inspector').isVisible()) throw new Error('Machine controls opened the inspector');
+await page.click('.instrument-next');
+await clickAction('See the votes');
+await clickAction('Stack votes');
+await clickAction('Diamond, 2 votes');
+await clickAction('Star, 4 votes');
+await clickAction('Add two hearts');
+await clickAction('Heart, 5 votes');
+await page.getByText('Hearts win!').waitFor();
+await clickAction('Free play');
+await clickAction('Clear votes');
+await clickAction('Star, 0 votes');
+await clickAction('Heart, 0 votes');
+await page.getByText('Tie · 2 votes', { exact: false }).waitFor();
 await page.click('#btn-menu');
 await page.waitForSelector('#concept-panel:not([hidden])');
 await page.setViewportSize({ width: 1280, height: 800 });
