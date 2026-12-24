@@ -333,16 +333,22 @@ await backToMenu();
 await clickAction('Concept Lab');
 await shot('47-concept-list');
 
-// #2 Caesar cipher: slider + brute force
-await page.locator('#concept-list button', { hasText: 'Caesar cipher' }).click();
-await page.getByRole('button', { name: 'Spy: brute-force all 26 shifts' }).waitFor();
-await page.locator('.lab input[type=range]').fill('11');
-await clickAction('Spy: brute-force all 26 shifts');
-await page.locator('.lab-hit').waitFor();
+// The first two labs share a message and use direct controls.
+await page.locator('#concept-list button').first().click();
+await page.locator('.instrument input').fill('HELLO');
+await page.getByRole('button', { name: 'Encrypt', exact: true }).click();
+await page.getByRole('button', { name: 'Receiver →' }).click();
+await page.getByRole('button', { name: 'Decrypt', exact: true }).click();
+await page.getByText('Unlocked!', { exact: false }).waitFor();
+if (await page.locator('.instrument output').innerText() !== 'HELLO') throw new Error('Message changed');
+await page.click('.instrument-next');
+for (let i = 0; i < 3; i++) await page.getByLabel('Increase shift').click();
+const letters = await page.locator('.pairs b:last-child').allTextContents();
+if (letters.join('') !== 'KHOOR') throw new Error('Unexpected shift');
 await shot('48-concept-caesar');
-await page.click('#btn-restart'); // reset the experiment
-await page.getByRole('button', { name: 'Spy: brute-force all 26 shifts' }).waitFor();
-await page.click('#btn-menu'); // back to the concept list
+await page.click('#btn-restart');
+await page.getByLabel('H becomes H').waitFor();
+await page.click('#btn-menu');
 
 // #21 Hash functions: avalanche microscope
 await page.locator('#concept-list button', { hasText: 'Hash functions' }).click();

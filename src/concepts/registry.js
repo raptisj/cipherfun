@@ -11,7 +11,7 @@ const EXPERIENCES = { ...BASE, ...CORE, ...IDENTITY, ...ADVANCED, ...MCRYPTO, ..
 // listed and directly accessible — no mission progress required. Status:
 // a standalone 3D experience, a pointer to the mission that stages it, or planned.
 const ROWS = [
-  [1, 'Plaintext/ciphertext', 'Readable vs scrambled letter'],
+  [1, 'Plaintext/ciphertext', 'Encryption machine'],
   [2, 'Caesar cipher', 'Alphabet wheel'],
   [3, 'Substitution cipher', 'Symbol replacement machine'],
   [4, 'Frequency analysis', 'Symbol histogram detective'],

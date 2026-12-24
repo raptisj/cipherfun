@@ -3,7 +3,7 @@
 // (rotate wheels, update boards, move actors). Logic reuses the same pure
 // modules the missions use — no duplicate implementations.
 
-import { caesar, caesarDecrypt, caesarBruteForce } from '../crypto/toy.js';
+import { caesar, caesarDecrypt } from '../crypto/toy.js';
 import { sha256Hex, truncatedSha256Bits, randomBytes, toHex, hasSubtle } from '../crypto/webcrypto.js';
 import { keyspaceSize, avgCrackSeconds, formatBig, humanDuration } from '../crypto/attack-models.js';
 import { seededRng } from '../core/rng.js';
@@ -35,48 +35,6 @@ function needsSubtle(wrap) {
   if (hasSubtle()) return false;
   wrap.append(el('p', 'model-note', 'This lab needs Web Crypto (modern browser over HTTPS or localhost).'));
   return true;
-}
-
-// --- #1/#2/#5: Caesar playground ---
-export function caesarLab({ onShift = () => {}, onBruteForce = () => {} } = {}) {
-  const wrap = panel();
-  const input = el('input');
-  input.type = 'text';
-  input.value = 'MEET AT THE OLD BRIDGE';
-  input.maxLength = 36;
-  const shift = el('input');
-  shift.type = 'range';
-  shift.min = '0';
-  shift.max = '25';
-  shift.value = '7';
-  const shiftLabel = el('label', null, 'Shift: 7');
-  shiftLabel.append(shift);
-  const out = mono();
-  const spyArea = el('div');
-  const refresh = () => {
-    shiftLabel.firstChild.textContent = `Shift: ${shift.value} `;
-    out.textContent = `ciphertext: ${caesar(input.value, Number(shift.value))}`;
-    spyArea.replaceChildren();
-    onShift(Number(shift.value));
-  };
-  input.addEventListener('input', refresh);
-  shift.addEventListener('input', refresh);
-  wrap.append(
-    labeled('Message', input),
-    shiftLabel,
-    out,
-    button('Spy: brute-force all 26 shifts', () => {
-      onBruteForce();
-      spyArea.replaceChildren(el('div', 'model-note', 'Only 26 possible keys — the spy checks every one:'));
-      for (const { shift: k, candidate } of caesarBruteForce(caesar(input.value, Number(shift.value)))) {
-        const hit = candidate === input.value;
-        spyArea.append(el('div', `lab-mono${hit ? ' lab-hit' : ''}`, `shift ${String(k).padStart(2)} → ${candidate.slice(0, 28)}${hit ? ' ← readable!' : ''}`));
-      }
-    }),
-    spyArea,
-  );
-  refresh();
-  return wrap;
 }
 
 // --- #3: Substitution cipher ---

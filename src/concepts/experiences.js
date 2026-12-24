@@ -7,72 +7,13 @@ import * as labs from './labs.js';
 import { makeExperience, el, panelEl, labeled, button, mono, note, needsSubtle } from './framework.js';
 import { formatBig, keyspaceSize, humanDuration } from '../crypto/attack-models.js';
 import { caesar, caesarBruteForce } from '../crypto/toy.js';
-import { sha256Hex, generateAesKey, aesEncrypt, aesDecrypt, toHex } from '../crypto/webcrypto.js';
+import { sha256Hex } from '../crypto/webcrypto.js';
+
+import { messageLab, wheelLab } from './intro.js';
 
 export const EXPERIENCES = {
-  1: makeExperience({
-    num: 1,
-    title: 'Plaintext / ciphertext',
-    objective: 'One message, two states: readable words for the key-holder, meaningless noise for everyone else.',
-    realWorld: 'Every secured message, disk and connection exists in exactly these two states.',
-    buildScene({ root }) {
-      const letter = assets.letter();
-      letter.scale.setScalar(2.6);
-      letter.position.set(-3.5, 0.6, 0.5);
-      const ll = assets.makeLabel('PLAINTEXT — readable');
-      ll.position.set(-3.5, 2.2, 0.5);
-      const box = assets.lockedBox();
-      box.scale.setScalar(2);
-      box.position.set(3.5, 0, 0.5);
-      const bl = assets.makeLabel('CIPHERTEXT — noise');
-      bl.position.set(3.5, 2.6, 0.5);
-      const spy = assets.spy();
-      spy.position.set(0, 0, 3.4);
-      root.add(letter, ll, box, bl, spy);
-      return { mainProp: box };
-    },
-    buildPanel() {
-      const wrap = panelEl();
-      if (needsSubtle(wrap)) return wrap;
-      const input = el('input');
-      input.type = 'text';
-      input.value = 'MEET AT THE OLD BRIDGE AT NOON';
-      input.maxLength = 40;
-      const plain = mono();
-      const cipher = mono();
-      const verdict = note();
-      let parcel = null;
-      let key = null;
-      const refresh = () => {
-        plain.textContent = `plaintext:  "${input.value}" — any eyes can read this`;
-        cipher.textContent = '';
-        verdict.textContent = '';
-        parcel = null;
-      };
-      input.addEventListener('input', refresh);
-      wrap.append(
-        labeled('Message', input),
-        plain,
-        button('Encrypt it (real AES-GCM)', async () => {
-          key ??= await generateAesKey();
-          parcel = await aesEncrypt(key, input.value);
-          cipher.textContent = `ciphertext: ${toHex(parcel.ciphertext).slice(0, 44)}… — the SAME message, as noise`;
-        }),
-        cipher,
-        button('Read it as the key-holder', async () => {
-          if (!parcel) { verdict.textContent = 'Encrypt first!'; return; }
-          verdict.textContent = `with the key, the noise turns back into words: "${await aesDecrypt(key, parcel.iv, parcel.ciphertext)}"`;
-        }),
-        button('Read it as the spy (no key)', () => {
-          if (!parcel) { verdict.textContent = 'Encrypt first!'; return; }
-          verdict.textContent = `the spy stares at ${toHex(parcel.ciphertext).slice(0, 24)}… — no patterns, no words, no partial credit. Ciphertext without the key carries nothing.`;
-        }),
-        verdict,
-      );
-      refresh();
-      return wrap;
-    },
-  }),
+  1: messageLab,
+  2: wheelLab,
 
   5: makeExperience({
     num: 5,
@@ -124,36 +65,6 @@ export const EXPERIENCES = {
         list,
       );
       return wrap;
-    },
-  }),
-
-  2: makeExperience({
-    num: 2,
-    title: 'Caesar cipher',
-    objective: 'Turn the wheel: one shared shift scrambles and unscrambles a message — and 26 keys is far too few.',
-    realWorld: 'The ancestor of every cipher; modern ciphers keep the idea (shared key) and fix the keyspace.',
-    buildScene({ root, mover, engine }) {
-      root.add(assets.road(14));
-      const a = assets.house(0x4f83cc, 'Sender');
-      a.position.set(-8, 0, -2.5);
-      const b = assets.house(0xe0923c, 'Receiver');
-      b.position.set(8, 0, -2.5);
-      const wheel = assets.cipherWheel();
-      wheel.position.set(0, 0, 2.6);
-      const spy = assets.spy();
-      spy.position.set(4, 0, 3);
-      root.add(a, b, wheel, spy);
-      return { mainProp: wheel, wheel, spy, mover, engine };
-    },
-    buildPanel(api, { wheel, spy, mover, engine }) {
-      return labs.caesarLab({
-        onShift: (s) => { wheel.userData.innerDisc.rotation.y = (s / 26) * Math.PI * 2; },
-        onBruteForce: () => {
-          mover.clearFor(spy);
-          mover.move(spy, [[4, 0, 3], [1.6, 0, 2.6]], engine.clock.time, 0.7);
-          mover.move(spy, [[1.6, 0, 2.6], [4, 0, 3]], engine.clock.time + 2.2, 0.7);
-        },
-      });
     },
   }),
 

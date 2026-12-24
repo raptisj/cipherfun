@@ -186,6 +186,7 @@ function boot() {
     });
 
     mission = concept.create({
+      onNext: () => startConcept(num + 1),
       engine,
       world,
       hud,
