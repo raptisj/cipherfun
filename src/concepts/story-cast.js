@@ -38,7 +38,7 @@ const cast = {
   Charlie: { shirt: mint, skin: 0xffcd94, hair: 0x7d3924 },
 };
 
-export function friend(root, x, name) {
+export function friend(root, x, name, showName = true) {
   const { shirt, skin, hair } = cast[name];
   const base = group(root, x, -3.04, 2);
   const body = group(base, 0, 0, 0);
@@ -47,9 +47,10 @@ export function friend(root, x, name) {
   const head = group(body, 0, 1.58, 0);
   oval(head, hair, 0, 0.13, -0.1, 0.79, 0.78, 0.62);
   oval(head, skin, 0, 0, 0.05, 0.72, 0.69, 0.64);
-  const hands = [];
+  const hands = [],
+    feet = [];
   for (const side of [-1, 1]) {
-    oval(body, ink, side * 0.26, 0.13, 0.06, 0.24, 0.18, 0.31);
+    feet.push(oval(body, ink, side * 0.26, 0.13, 0.06, 0.24, 0.18, 0.31));
     const arm = group(body, side * 0.42, 0.85, 0);
     oval(arm, shirt, 0, -0.15, 0, 0.16, 0.29, 0.17);
     oval(arm, skin, 0, -0.41, 0, 0.15);
@@ -84,6 +85,6 @@ export function friend(root, x, name) {
       );
     block(head, ink, 0.14, 0.05, 0.04, 0, 0.04, 0.72);
   }
-  label(base, name, 2, 0.56, 0, -0.47, 0.9, '#12253e', '#ffffff')();
-  return { base, body, head, hands, smile };
+  if (showName) label(base, name, 2, 0.56, 0, -0.47, 0.9, '#12253e', '#ffffff')();
+  return { base, body, head, hands, feet, smile };
 }

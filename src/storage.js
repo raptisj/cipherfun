@@ -5,6 +5,7 @@ const DEFAULTS = {
   schemaVersion: 1,
   completedMissionIds: [],
   exploredConceptNums: [],
+  finishedStories: [],
   lastMissionId: null,
   settings: {
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,

@@ -2,11 +2,16 @@ import * as T from 'three';
 import { button, el } from './framework.js';
 import './intro.css';
 
-export function createStage({ world, hud, settings }, num, title, explanation) {
+export function createStage({ world, hud, settings, fromCity, onStoryComplete }, num, title, explanation) {
   hud.setMission(`Concept #${num} — ${title}`, '');
   hud.setObjectives([]);
   hud.say(null);
   const overlay = document.getElementById('hud');
+  const menu = document.getElementById('btn-menu');
+  if (fromCity) {
+    menu.textContent = 'City';
+    menu.setAttribute('aria-label', 'Return to city');
+  }
   overlay.classList.add('intro');
   const panel = el('section', 'model-panel instrument');
   const header = el('div', 'instrument-title');
@@ -77,6 +82,8 @@ export function createStage({ world, hud, settings }, num, title, explanation) {
   const tool = new T.Group();
   world.root.add(tool);
   return {
+    fromCity,
+    onStoryComplete,
     root: world.root,
     tool,
     header,
@@ -91,6 +98,10 @@ export function createStage({ world, hud, settings }, num, title, explanation) {
       meta: { id: 'c' + num, title },
       dispose() {
         observer.disconnect();
+        if (fromCity) {
+          menu.textContent = 'Menu';
+          menu.setAttribute('aria-label', 'Back to menu');
+        }
         dialog.close();
         world.setLabCamera(null);
         overlay.classList.remove('intro');
@@ -143,7 +154,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     stage.classList.remove('story-stage');
     heading.textContent = original;
     next.hidden = false;
-    next.textContent = 'Next →';
+    next.textContent = lab.fromCity ? 'Back to city' : 'Next →';
     next.onclick = onNext;
     onExplore();
   }
@@ -164,7 +175,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     caption.replaceChildren(el('strong', null, speaker), el('span', null, message));
     actions.replaceChildren();
     if (label) {
-      const primary = button(label, action);
+      const primary = button(complete && lab.fromCity ? 'Back to city' : label, action);
       primary.classList.add('primary');
       if (complete) actions.append(button('Free play', explore));
       actions.append(primary);
@@ -172,7 +183,10 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     actions.inert = false;
     actions.hidden = !label;
     next.hidden = complete;
-    if (complete) primaryFocus();
+    if (complete) {
+      lab.onStoryComplete?.();
+      primaryFocus();
+    }
   }
   function primaryFocus() {
     actions.querySelector('.primary')?.focus({ preventScroll: true });
@@ -212,6 +226,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     },
     mission: {
       ...mission,
+      fromCity: lab.fromCity,
       update,
       dispose() {
         set.dispose?.();

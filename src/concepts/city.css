@@ -1,0 +1,142 @@
+.city,
+.city-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.city-field {
+  outline: none;
+  cursor: crosshair;
+}
+.city-top,
+.city-dock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102039ef;
+  box-shadow: 0 6px 18px #091a3738;
+  border: 1px solid #ffffff30;
+  border-radius: 20px;
+  text-align: center;
+}
+.city-top {
+  top: 10px;
+  width: min(560px, 96%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px;
+  gap: 4px;
+}
+.city-title {
+  display: grid;
+  font-size: 18px;
+}
+.city-title span {
+  font-size: 12px;
+  color: #99e6da;
+}
+.city button.action {
+  font: 600 14px var(--font);
+  padding: 7px 12px;
+  min-height: 44px;
+  border-radius: 14px;
+}
+.city-dock {
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: min(510px, 96%);
+  padding: 9px;
+  display: grid;
+  gap: 7px;
+}
+.city-dock p {
+  font-size: 14px;
+  margin: 0;
+  color: #e5f3ff;
+}
+.city-route {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.city-route button.action {
+  padding: 4px;
+  font-size: 12px;
+  color: #dbeaff;
+}
+.city-route .visited {
+  color: #81ffcc !important;
+}
+.city-route .current {
+  border-color: #ffcf61;
+  background: #3e3740;
+}
+.city-marker {
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #fff4ab;
+  text-shadow: 0 2px 6px #391c36;
+  font: bold 44px/1 sans-serif;
+}
+.city-pad {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 98px;
+  height: 98px;
+  background: #10223988;
+  border: 2px solid white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.city-pad div {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffcf61;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .city-top {
+    top: 4px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    width: 98%;
+    padding: 0;
+    pointer-events: none;
+  }
+  .city-top button {
+    pointer-events: auto;
+    background: #102039;
+  }
+  .city-title,
+  .city-dock p {
+    display: none;
+  }
+  .city-dock {
+    display: flex;
+    bottom: 4px;
+    width: auto;
+    max-width: 98%;
+    padding: 4px;
+  }
+  .city-route button.action {
+    width: 70px;
+  }
+  .city-dock button.primary {
+    min-width: 120px;
+  }
+}
+@media (max-width: 360px) {
+  .city-top button.action {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .city-title {
+    font-size: 16px;
+  }
+}

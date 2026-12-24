@@ -329,6 +329,12 @@ await backToMenu();
 
 // ---------- Concept Lab ----------
 await clickAction('Concept Lab');
+await page.locator('.city-route button').first().click();
+await page.waitForURL('**/#city/1');
+await page.getByText('Send invitation', { exact: true }).waitFor();
+await page.getByRole('button', { name: 'Return to city' }).click();
+await page.waitForURL('**/#city');
+await clickAction('All lessons');
 await shot('47-concept-list');
 
 // A shared link loads the lab directly and its description fits on a phone.
