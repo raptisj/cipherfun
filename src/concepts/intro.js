@@ -414,7 +414,7 @@ export function wheelLab(ctx) {
   beat(
     0,
     'Charlie',
-    'The treehouse door is locked! Let’s turn the wheel to find the password hidden in FDNH.',
+    'The party room is locked! Let’s turn the wheel to find the password hidden in FDNH.',
     'Try the wheel',
     puzzle,
   );

@@ -84,6 +84,7 @@ export function createStage({ world, hud, settings, fromCity, onStoryComplete },
   return {
     fromCity,
     onStoryComplete,
+    num,
     root: world.root,
     tool,
     header,
@@ -117,7 +118,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
   const { root, controls, stage, header, next, reduce, mission } = lab;
   const scene = new T.Group();
   root.add(scene);
-  const set = build(scene);
+  const set = build(scene, lab);
   const heading = header.querySelector('h1');
   const original = heading.textContent;
   const progress = el('div', 'story-progress');
@@ -147,6 +148,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     playing = false;
     motion = idle = null;
     scene.visible = false;
+    if (set.shade) set.shade.visible = true;
     lab.tool.visible = true;
     lab.tool.scale.setScalar(1);
     controls.hidden = false;
@@ -167,6 +169,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     if (active !== target) transition = elapsed;
     active = target;
     scene.visible = !tool;
+    if (set.shade) set.shade.visible = tool;
     lab.tool.visible = tool;
     stage.classList.toggle('story-stage', !tool);
     controls.hidden = !tool;

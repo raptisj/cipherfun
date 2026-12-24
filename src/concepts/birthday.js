@@ -1,70 +1,11 @@
 import * as T from 'three';
+import { interior } from './interiors.js';
 import { block, place } from './instruments.js';
 
-import { group, oval, label, friend, coral, mint, honey, cream, ink } from './story-cast.js';
+import { group, oval, label, friend, coral, mint, honey, cream } from './story-cast.js';
 
-export function birthdaySet(root) {
-  const garden = group(root, 0, 0, 0);
-  oval(garden, 0x183f61, 0, 0.35, -5, 4.43, 4.42, 0.22);
-  oval(garden, 0x905237, 0, -2.61, -1, 4.76, 1.65, 2.4);
-  oval(garden, 0x43ac76, 0, -2.24, -1, 4.82, 1.54, 2.46);
-  block(garden, 0x83452c, 1.36, 3.54, 0.9, 0, -0.21, -0.85, 0.32);
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 4; i++)
-      oval(
-        garden,
-        i % 2 ? 0x2a946c : 0x167768,
-        side * (3.28 - i * 0.68),
-        1.01 + i * 0.78,
-        -1.7,
-        1.37,
-        1.26,
-        0.9,
-      );
-    for (let i = 0; i < 3; i++)
-      oval(garden, i % 2 ? 0x92d657 : 0x59bf66, side * (3.95 - i * 0.41), -0.99, -0.38, 0.67, 0.67, 0.58);
-    for (let i = 0; i < 4; i++)
-      oval(
-        garden,
-        i % 2 ? cream : honey,
-        side * (3.9 - i * 0.33),
-        -0.84 + 0.17 * Math.sin(i * 4),
-        0.23,
-        0.085,
-      );
-  }
-  const house = group(root, 0, 1.56, 0);
-  const gable = new T.BufferGeometry();
-  gable.setAttribute('position', new T.Float32BufferAttribute([-2.44, 1, 0, 2.44, 1, 0, 0, 1.93, 0], 3));
-  gable.computeVertexNormals();
-  place(
-    house,
-    new T.Mesh(gable, new T.MeshStandardMaterial({ color: 0xc46b36, side: T.DoubleSide })),
-    0,
-    0,
-    0.79,
-  );
-  oval(house, 0x753527, 0, 1.45, 0.84, 0.21, 0.21, 0.05);
-  oval(house, honey, 0, 1.45, 0.9, 0.13, 0.13, 0.05);
-  block(house, 0xcf7740, 4.8, 2.38, 1.55, 0, 0, 0);
-  for (let i = -3; i <= 3; i++)
-    block(house, i % 2 ? 0xe9974a : 0xebaa5a, 4.82, 0.31, 0.15, 0, i * 0.32, 0.8, 0.025);
-  block(house, 0x793f2c, 5.48, 0.29, 2.28, 0, -1.28, 0);
-  for (const side of [-1, 1]) {
-    block(house, 0xb63c45, 3.14, 0.42, 2.36, side * 1.33, 1.39, 0, 0.13).rotation.z = -side * 0.37;
-    block(house, coral, 3.17, 0.23, 2.4, side * 1.33, 1.55, 0, 0.09).rotation.z = -side * 0.37;
-    block(house, 0x713925, 1.1, 1.26, 0.17, side * 1.53, -0.08, 0.96);
-    const glass = block(house, honey, 0.88, 1, 0.1, side * 1.53, -0.08, 1.07);
-    glass.material.emissive.setHex(0xff9d36);
-    block(house, cream, 0.08, 1, 0.12, side * 1.53, -0.08, 1.14);
-    block(house, cream, 0.94, 0.08, 0.12, side * 1.53, -0.08, 1.14);
-    block(garden, cream, 0.064, 1.76, 0.08, side * 0.42, -0.49, 1);
-  }
-  for (let i = 0; i < 4; i++) block(garden, 0xe89c53, 1.04, 0.113, 0.14, 0, 0.05 - i * 0.38, 1);
-  block(house, ink, 1.47, 1.94, 0.18, 0, -0.17, 0.94);
-  const door = group(house, -0.68, -0.18, 1.08);
-  block(door, 0x128980, 1.36, 1.86, 0.13, 0.68, 0, 0);
-  oval(door, honey, 1.12, -0.15, 0.12, 0.099);
+export function birthdaySet(root, lab) {
+  const { door, shade } = interior(lab.root, lab.num);
   const friends = [friend(root, -2.85, 'Alice'), friend(root, 0, 'Bob'), friend(root, 2.85, 'Charlie')];
   const bob = friends[1];
   const note = group(root, 0, 0, 3.6);
@@ -78,7 +19,7 @@ export function birthdaySet(root) {
         new T.MeshBasicMaterial({ color: [mint, coral, honey, cream][(i + 6) % 4] }),
       ),
       i * 0.37,
-      2.38 + 0.011 * i * i,
+      2.29 + 0.007 * i * i,
       1.33,
     );
     flag.rotation.z = Math.PI;
@@ -122,7 +63,7 @@ export function birthdaySet(root) {
   function update(time) {
     start ??= time;
     const t = time === 0 ? 2 : time - start;
-    door.rotation.y = mood === 'win' ? -Math.min(1, t * 1.8) * 1.8 : 0;
+    if (door) door.rotation.y = mood === 'win' ? -Math.min(1, t * 1.8) * 1.8 : 0;
     cake.scale.setScalar(Math.min(1, t * 1.7));
     friends.forEach(({ body, head, hands }, i) => {
       const react = i === 1 && ['caught', 'puzzled'].includes(mood);
@@ -145,5 +86,5 @@ export function birthdaySet(root) {
     }
     confetti.instanceMatrix.needsUpdate = true;
   }
-  return { show, update, note, root, friends, dispose: () => confetti.dispose() };
+  return { show, update, note, root, friends, shade, dispose: () => confetti.dispose() };
 }
