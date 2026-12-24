@@ -135,7 +135,13 @@ export function substitutionStory(ctx) {
   const present = gift(story.set.root);
   const { beat, set } = story;
   set.show('gift');
-  beat(0, 'Alice', 'Let’s stamp Bob’s name on his present.', 'Make a tag', () => ask());
+  beat(
+    0,
+    'Alice',
+    'We only have shape stamps. Use the key to spell BOB so he can find his gift.',
+    'Make a tag',
+    () => ask(),
+  );
   function ask(message) {
     slots.forEach((slot, i) => slot.material.color.setHex(i === cursor ? cream : ink));
     const letter = word[cursor];
@@ -320,10 +326,16 @@ export function voteStory(ctx) {
     }
   }
   set.show('vote', '★   ♥   ◆');
-  beat(0, 'Bob', 'Which badge should everyone wear?', 'See the votes', () => {
-    row.hidden = true;
-    render(true);
-    beat(1, 'Bob', 'One badge, one vote. Let’s sort them.', 'Stack votes', sort, { tool: true });
-  });
+  beat(
+    0,
+    'Bob',
+    'We need one badge for the whole party. Let’s count the votes to see which design wins!',
+    'See the votes',
+    () => {
+      row.hidden = true;
+      render(true);
+      beat(1, 'Bob', 'One badge, one vote. Let’s sort them.', 'Stack votes', sort, { tool: true });
+    },
+  );
   return story.mission;
 }

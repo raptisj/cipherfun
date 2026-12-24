@@ -247,7 +247,13 @@ export function messageLab(ctx) {
       act.click();
   };
   set.show('send', 'TREEHOUSE');
-  beat(0, 'Alice', 'Invite Charlie to Bob’s surprise party.', 'Send invitation', send);
+  beat(
+    0,
+    'Alice',
+    'Charlie needs the address for Bob’s surprise party. Let’s send it without giving Bob a clue!',
+    'Send invitation',
+    send,
+  );
   return story.mission;
 }
 
@@ -405,6 +411,12 @@ export function wheelLab(ctx) {
     if (e.isPrimary) drag = null;
   };
   set.show('clue', 'FDNH');
-  beat(0, 'Charlie', 'A clue on the door to Bob’s party!', 'Try the wheel', puzzle);
+  beat(
+    0,
+    'Charlie',
+    'The treehouse door is locked! Let’s turn the wheel to find the password hidden in FDNH.',
+    'Try the wheel',
+    puzzle,
+  );
   return story.mission;
 }
