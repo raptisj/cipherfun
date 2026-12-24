@@ -1,9 +1,9 @@
 import * as T from 'three';
 import { buildDistrict, stops } from './district.js';
 import { el, button } from './framework.js';
+import { streets, lanes, routeBetween, walkable } from './streets.js';
 import './city.css';
 
-const boundary = stops.at(-1).x + 4;
 const clamp = T.MathUtils.clamp;
 export function cityWalk(world, progress, position) {
   const done = progress.finishedStories;
@@ -21,15 +21,53 @@ export function cityWalk(world, progress, position) {
   field.tabIndex = 0;
   field.setAttribute('aria-label', 'Walk with arrow keys or WASD, drag to steer, or tap a destination.');
   const top = el('div', 'city-top');
-  const title = el('div', 'city-title');
-  title.append(
-    el('strong', null, 'Cipher City'),
-    el(
-      'span',
-      null,
-      'Birthday Quay  ·  ' + stops.filter((s) => done.includes(s.num)).length + ' / ' + stops.length,
-    ),
-  );
+  const map = el('dialog', 'street-map');
+  map.setAttribute('aria-label', 'Cipher City map');
+  const mapBoard = el('div', 'street-plan');
+  const mapClose = button('Close', () => map.close());
+  map.append(el('strong', null, 'Where to?'), mapBoard, el('p', null, 'Tap a shop to walk there.'), mapClose);
+  app.append(map);
+  const title = button('', () => {
+    if (entering) return;
+    release();
+    keys.clear();
+    target = null;
+    here.style.left = mapX(pos.x);
+    here.style.top = mapZ(pos.z);
+    map.showModal();
+  });
+  title.classList.add('city-title');
+  title.setAttribute('aria-label', 'Open city map');
+  const locationName = el('strong');
+  const count = stops.filter((s) => done.includes(s.num)).length;
+  title.append(locationName, el('span', null, 'Map  ·  ' + count + ' / ' + stops.length));
+  const mapX = (x) => ((x + 21) / 42) * 100 + '%';
+  const mapZ = (z) => ((z + 46) / 54) * 100 + '%';
+  for (const x of lanes) {
+    const road = el('div', 'lane');
+    road.style.left = mapX(x);
+    mapBoard.append(road);
+  }
+  for (const { z, name } of streets) {
+    const street = el('div', 'street');
+    street.style.top = mapZ(z + 2);
+    street.textContent = name;
+    mapBoard.append(street);
+  }
+  for (const s of stops) {
+    const shop = button((done.includes(s.num) ? '✓ ' : s.num + ' ') + s.name, () => {
+      map.close();
+      walkTo(s);
+    });
+    shop.style.left = mapX(s.x);
+    shop.style.top = mapZ(s.z - 3.6);
+    shop.style.borderColor = '#' + s.color.toString(16).padStart(6, '0');
+    mapBoard.append(shop);
+  }
+  mapBoard.append(el('span', 'map-fountain', 'Fountain'));
+  const here = el('i', 'map-player');
+  here.setAttribute('aria-label', 'You are here');
+  mapBoard.append(here);
   const back = button('Home', () => (location.hash = ''));
   const list = button('All lessons', () => (location.hash = 'concepts'));
   top.append(back, title, list);
@@ -70,10 +108,12 @@ export function cityWalk(world, progress, position) {
   const direction = new T.Vector2();
   const ray = new T.Raycaster();
   const yPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
-  const shopPlane = new T.Plane(new T.Vector3(0, 0, 1), 2.5);
+  const storefronts = stops.map(
+    (s) => new T.Box3(new T.Vector3(s.x - 3.18, 0, s.z - 6.8), new T.Vector3(s.x + 3.18, 4.4, s.z - 2.28)),
+  );
   function fit() {
     const aspect = innerWidth / innerHeight;
-    const h = Math.max(17, 11.8 / aspect);
+    const h = Math.max(21, 16 / aspect);
     camera.top = h / 2;
     camera.bottom = -h / 2;
     camera.left = (-h * aspect) / 2;
@@ -84,7 +124,7 @@ export function cityWalk(world, progress, position) {
   listen(window, 'resize', fit);
   function walkTo(stop) {
     if (entering) return;
-    target = { x: stop.x, z: -1.6, stop };
+    target = { path: routeBetween(pos, { x: stop.x, z: stop.z - 1.6 }), stop };
     welcome = false;
     field.focus({ preventScroll: true });
   }
@@ -96,13 +136,13 @@ export function cityWalk(world, progress, position) {
     )
       return walkTo(suggested);
     ray.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: 1 - (e.clientY / innerHeight) * 2 }, camera);
-    const facade = ray.ray.intersectPlane(shopPlane, new T.Vector3());
-    if (facade && facade.y > -0.6 && facade.y < 6) {
-      const shop = stops.find((s) => Math.abs(s.x - facade.x) < 3.54);
-      if (shop) return walkTo(shop);
-    }
+    const index = storefronts.findIndex((bounds) => ray.ray.intersectsBox(bounds));
+    if (index >= 0) return walkTo(stops[index]);
     const ground = ray.ray.intersectPlane(yPlane, new T.Vector3());
-    if (ground) target = { x: clamp(ground.x, -boundary, boundary), z: clamp(ground.z, -1.7, 6.45) };
+    if (!ground) return;
+    const step = stops.find((s) => Math.abs(s.x - ground.x) < 1.1 && Math.abs(ground.z - s.z + 1.84) < 0.6);
+    if (step) return walkTo(step);
+    if (walkable(ground.x, ground.z)) target = { path: routeBetween(pos, ground) };
   }
   function release() {
     drag = null;
@@ -140,7 +180,7 @@ export function cityWalk(world, progress, position) {
     release();
   });
   listen(window, 'keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey || entering) return;
+    if (map.open || e.ctrlKey || e.altKey || e.metaKey || entering) return;
     const key = e.key.toLowerCase();
     if (['arrowleft', 'arrowup', 'arrowright', 'arrowdown', 'a', 'w', 's', 'd'].includes(key)) {
       keys.add(key);
@@ -158,9 +198,10 @@ export function cityWalk(world, progress, position) {
   function update(dt) {
     clock += dt;
     const stride = dt * 5.6;
+    if (!target?.path.length) target = null;
     if (target) {
-      const crossStreet = target.stop && Math.abs(target.x - pos.x) > 1.4;
-      travel.set(target.x - pos.x, (crossStreet ? 0.3 : target.z) - pos.z).clampLength(0, stride);
+      const next = target.path[0];
+      travel.set(next.x - pos.x, next.z - pos.z).clampLength(0, stride);
     } else
       travel
         .set(
@@ -177,14 +218,34 @@ export function cityWalk(world, progress, position) {
         app.style.opacity = String(Math.max(0, 1 - arrival * 3));
       }
       doors[entering.num - 1].rotation.y = -Math.min(1, arrival * 4) * 1.46;
-      pos.z = -1.52 - Math.min(1, arrival * 2) * 1.15;
+      pos.z = entering.z - 1.52 - Math.min(1, arrival * 2) * 1.15;
       if (reduced || arrival > 0.48) location.hash = 'city/' + entering.num;
     } else {
-      pos.x = clamp(pos.x + travel.x, -boundary, boundary);
-      pos.z = clamp(pos.z + travel.y, -1.7, 6.45);
-      if (target && Math.hypot(target.x - pos.x, target.z - pos.z) < 0.04) target = null;
-      if (pos.z <= -1.42)
-        entering = stops.find((s) => Math.abs(s.x - pos.x) < 0.85 && (!target?.stop || target.stop === s));
+      if (target) {
+        pos.x += travel.x;
+        pos.z += travel.y;
+        const next = target.path[0];
+        if (Math.hypot(next.x - pos.x, next.z - pos.z) < 0.001) {
+          pos.x = next.x;
+          pos.z = next.z;
+          target.path.shift();
+          if (!target.path.length) {
+            entering = target.stop;
+            target = null;
+          }
+        }
+      } else {
+        // Slide along the curb when steering diagonally into a garden.
+        if (!walkable(pos.x + travel.x, pos.z)) travel.x = 0;
+        pos.x += travel.x;
+        // Check the attempted step before blocking movement at the curb.
+        if (travel.y < 0)
+          entering = stops.find(
+            (s) => Math.abs(s.x - pos.x) < 0.85 && pos.z >= s.z - 1.7 && pos.z + travel.y <= s.z - 1.4,
+          );
+        if (!walkable(pos.x, pos.z + travel.y)) travel.y = 0;
+        pos.z += travel.y;
+      }
     }
     if (entering) {
       pos.x += (entering.x - pos.x) * Math.min(1, dt * 12);
@@ -220,15 +281,30 @@ export function cityWalk(world, progress, position) {
       feet[1].position.z = -walk * 0.32;
       body.position.y = Math.abs(walk) * 0.1;
     });
+    let from = pos,
+      segment = 0,
+      passed = 0;
     trail.forEach((dot, i) => {
-      const t = (i + 1) / 11;
       dot.visible = !!target && !entering;
       if (!dot.visible) return;
-      dot.position.x = pos.x + (target.x - pos.x) * t;
-      dot.position.z = pos.z + (target.z - pos.z) * t;
-      dot.scale.y = 0.02;
+      const distance = (i + 1) * 0.52;
+      while (segment < target.path.length) {
+        const to = target.path[segment];
+        const length = Math.hypot(to.x - from.x, to.z - from.z);
+        if (passed + length >= distance) {
+          const t = (distance - passed) / length;
+          dot.position.set(from.x + (to.x - from.x) * t, 0.082, from.z + (to.z - from.z) * t);
+          return;
+        }
+        passed += length;
+        from = to;
+        segment++;
+      }
+      dot.visible = false;
     });
-    const nearest = stops.find((s) => Math.abs(pos.x - s.x) < 2.9 && pos.z < 1.6);
+    const nearest = stops.find((s) => Math.abs(pos.x - s.x) < 2.9 && Math.abs(pos.z - s.z) < 1.7);
+    const street = streets.find((s) => Math.abs(pos.z - s.z - 2) < 5)?.name ?? 'Garden Path';
+    if (locationName.textContent !== street) locationName.textContent = street;
     suggested = target?.stop ?? nearest ?? stops.find((s) => !done.includes(s.num)) ?? stops[0];
     const action = (target?.stop ? 'Walking to ' : nearest ? 'Enter ' : 'Visit ') + suggested.name;
     if (go.textContent !== action) {
@@ -243,19 +319,31 @@ export function cityWalk(world, progress, position) {
         : done.length === stops.length
           ? 'All stops complete! The party is ready.'
           : welcome
-            ? 'Help Alice plan Bob’s party. Tap a shop to walk there.'
+            ? 'Help Alice plan Bob’s party. Tap Map to explore.'
             : 'Drag to walk · Tap a shop to enter';
     if (hint.textContent !== text) hint.textContent = text;
-    const edge = Math.max(0, boundary + 1 - camera.right * 0.66);
+    const edge = Math.max(0, 22 - camera.right * 0.5);
     focus.x = clamp(pos.x, -edge, edge);
-    focus.z = pos.z * 0.49 - 1.99;
-    camera.position.set(focus.x, 16, focus.z + 20);
+    focus.z = pos.z - 3.1;
+    camera.position.set(focus.x, 23, focus.z + 20);
     camera.lookAt(focus);
     camera.updateMatrixWorld();
-    projected.set(suggested.x, 0.18, -1.18).project(camera);
+    projected.set(suggested.x, 0.18, suggested.z - 1.18).project(camera);
     marker.style.left = clamp(((projected.x + 1) * innerWidth) / 2, 24, innerWidth - 24) + 'px';
-    marker.style.top = ((1 - projected.y) * innerHeight) / 2 + (reduced ? 0 : Math.sin(clock * 4) * 5) + 'px';
-    const arrow = projected.x > 1 ? '›' : projected.x < -1 ? '‹' : '⌄';
+    const y = ((1 - projected.y) * innerHeight) / 2;
+    marker.style.top =
+      clamp(y + (reduced ? 0 : Math.sin(clock * 4) * 5), 92, innerHeight - (innerHeight < 520 ? 94 : 202)) +
+      'px';
+    const arrow =
+      projected.y > 0.8
+        ? '↑'
+        : projected.y < -0.55
+          ? '↓'
+          : projected.x > 1
+            ? '›'
+            : projected.x < -1
+              ? '‹'
+              : '⌄';
     if (marker.textContent !== arrow) marker.textContent = arrow;
     marker.hidden = !!entering || (nearest === suggested && Math.abs(pos.x - nearest.x) < 1.1);
     if (clock > 7) welcome = false;

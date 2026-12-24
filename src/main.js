@@ -222,7 +222,7 @@ function boot() {
     if (hash === '#city') return startCity();
     const visit = stops.find((stop) => hash === '#city/' + stop.num);
     if (visit) {
-      cityPosition = new Vector3(visit.x, 0.07, 2.1);
+      cityPosition = new Vector3(visit.x, 0.07, visit.z + 2.1);
       startConcept(visit.num, true);
       return;
     }

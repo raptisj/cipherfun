@@ -1,3 +1,4 @@
+import { shops, streets, lanes, blocks } from './streets.js';
 import * as T from 'three';
 import { group, label, oval, friend, cream, honey, mint, coral } from './story-cast.js';
 import { place } from './instruments.js';
@@ -29,7 +30,7 @@ export const stops = [
   { name: 'Print Shop', lesson: 'Keyspace', task: 'Print eight tickets', color: 0xd77932, icon: '◆' },
   { name: 'Candy Bar', lesson: 'Entropy', task: 'Mix a surprise', color: 0xc55398, icon: '●' },
   { name: 'Light Lab', lesson: 'Random generation', task: 'Light up the party', color: 0x397e85, icon: '✦' },
-].map((s, i, all) => ({ ...s, x: (i - (all.length - 1) / 2) * 8, num: i + 1 }));
+].map((s, i) => ({ ...s, ...shops[i], num: i + 1 }));
 
 const wood = 0x663953,
   blue = 0x213452,
@@ -60,7 +61,7 @@ export function buildDistrict(root, completed) {
         1.05 * size,
       );
   }
-  box(0x59988a, 0, -0.55, -6, 100, 1, 29);
+  box(0x59988a, 0, -0.55, -26, 100, 1, 69);
   box(0x2a879f, 0, -1.15, 21, 100, 0.5, 26);
   for (let i = 0; i < 94; i++)
     box(
@@ -74,24 +75,36 @@ export function buildDistrict(root, completed) {
     );
   for (let i = -22; i <= 22; i++) {
     const h = 4.8 + 3.1 * Math.cos(i * 47);
-    box(i % 2 ? 0x525781 : 0x706597, i * 2.7, h / 2, -13, 2.65, h, 3);
+    box(i % 2 ? 0x525781 : 0x706597, i * 2.7, h / 2, -51, 2.65, h, 3);
     for (let j = 1; j < h - 0.5; j += 1.2)
       for (const s of [-1, 1])
-        box(j % 2 > 1 ? glass : 0x95a3c4, i * 2.7 + s * 0.53, j, -11.47, 0.38, 0.61, 0.09);
-    if (i % 2 === 0) tree(i * 2.25, -8);
+        box(j % 2 > 1 ? glass : 0x95a3c4, i * 2.7 + s * 0.53, j, -49.47, 0.38, 0.61, 0.09);
+    if (i % 2 === 0) tree(i * 2.25, -46);
     box(0xb77a68, i * 2, -0.55, 7.99, 1.95, 1, 0.62);
   }
-  for (let i = -21; i <= 21; i++)
-    for (let j = -1; j < 5; j++) {
-      box(
-        [0xffdbad, 0xecc39f, 0xf6cda7][Math.abs(i * 11 + j * 5) % 3],
-        i * 1.6,
-        0.005,
-        j * 1.54,
-        1.578,
-        0.09,
-        1.516,
-      );
+  // The connecting lanes use cool stone, with gold crossing stripes.
+  for (const [row, { z }] of streets.entries()) {
+    const paving = [0xffdbad, 0xffccb9, 0xffe6b5][row];
+    for (let i = -13; i <= 13; i++)
+      for (let j = -1; j < 5; j++) {
+        const x = i * 1.5;
+        const junction = lanes.includes(x);
+        box(junction ? 0xf9bd70 : (i + j) % 2 ? paving : 0xecc39f, x, 0.005, z + j * 1.54, 1.48, 0.09, 1.515);
+      }
+    if (!row) continue;
+    for (const x of lanes) {
+      for (let j = 0; j < 7; j++)
+        for (let i = -1; i <= 1; i++) {
+          box((i + j) % 2 ? 0xa9d6d3 : 0x96c3cb, x + i * 1.5, 0.005, z + 7.7 + j * 1.395, 1.48, 0.09, 1.37);
+        }
+      for (const end of [7.2, 16.5])
+        for (let i = -2; i <= 2; i++) box(cream, x + i * 0.81, 0.065, z + end, 0.48, 0.025, 0.78);
+    }
+  }
+  for (const side of [-1, 1])
+    for (let i = 0; i < 14; i++) {
+      tree(side * 22, -i * 3.6);
+      tree(side * 25, -i * 3.6 - 1, 0, 1.3);
     }
   for (let i = -23; i <= 23; i++) {
     box(0x89534a, i * 1.6, 0.48, 7.45, 0.16, 0.94, 0.18);
@@ -99,24 +112,37 @@ export function buildDistrict(root, completed) {
   }
   box(wood, 0, 0.78, 7.45, 75, 0.1, 0.13);
   box(wood, 0, 0.35, 7.45, 75, 0.09, 0.09);
-  for (let x = -32; x <= 32; x += 8) {
-    tree(x, -3);
-    box(blue, x, 1.53, -2.16, 0.13, 3, 0.13);
-    box(blue, x, 0.27, -2.16, 0.45, 0.54, 0.45);
-    box(glass, x, 3.2, -2.16, 0.48, 0.77, 0.48);
-    box(blue, x, 3.68, -2.16, 0.68, 0.18, 0.68);
-    ball(honey, x, 3.85, -2.16, 0.14, 0.18, 0.14);
+  for (const { x, z } of blocks) {
     for (const side of [-1, 1]) {
-      box(0xaa654e, x + side * 0.94, 0.34, -2.47, 1.28, 0.6, 0.8);
-      ball(0x4c9f69, x + side * 0.94, 0.7, -2.47, 0.76, 0.41, 0.53);
-      for (let j = -1; j <= 1; j++)
-        ball(j ? coral : honey, x + side * 0.94 + j * 0.38, 1.03, -2.25, 0.13, 0.14, 0.14);
+      const pole = x + side * 3.43;
+      box(blue, pole, 1.53, z - 2.85, 0.13, 3, 0.13);
+      box(blue, pole, 0.27, z - 2.85, 0.45, 0.54, 0.45);
+      box(glass, pole, 3.2, z - 2.85, 0.48, 0.77, 0.48);
+      box(blue, pole, 3.68, z - 2.85, 0.68, 0.18, 0.68);
+      ball(honey, pole, 3.85, z - 2.85, 0.14, 0.18, 0.14);
+      tree(x + side * 2.35, z - 9.35);
+      box(0x397d66, x + side * 3.26, 0.31, z - 8.94, 0.76, 0.65, 4.52);
+      for (let j = -3; j <= 3; j++)
+        ball(j % 2 ? coral : honey, x + side * 3.26, 0.7, z - 8.94 + j * 0.6, 0.16, 0.17, 0.16);
     }
-    if (Math.abs(x) > 29) tree(x, 7.1);
+    box(0x397d66, x, 0.28, z - 11.35, 7, 0.6, 0.7);
+    if (x === 0 && z === streets[1].z) {
+      ball(cream, x, 0.32, z - 5, 3.1, 0.56, 2.52);
+      ball(0x4abbd8, x, 0.58, z - 5, 2.79, 0.39, 2.2);
+      box(cream, x, 1.28, z - 5, 0.55, 1.6, 0.55);
+      ball(honey, x, 2.03, z - 5, 1.43, 0.29, 1.25);
+      ball(0x49cde4, x, 2.17, z - 5, 1.28, 0.21, 1.1);
+      for (let j = -2; j <= 2; j++)
+        ball(0x90eeff, x + j * 0.26, 2.55, z - 5, 0.105, 1.25 - Math.abs(j) * 0.34, 0.12, j * -0.24);
+      label(root, 'Fountain Walk', 5, 0.9, x, 1.05, z - 2.48, '#14283e', '#fff3ce')();
+    }
   }
-  const doors = stops.map(({ x, name, num, color, icon }) => {
+  const doors = stops.map(({ x, z, name, num, color, icon }) => {
+    // Each facade uses local depth, including its ornaments and swinging door.
+    const box = (tint, x, y, depth, ...size) => piece(0, tint, x, y, z + depth, ...size);
+    const ball = (tint, x, y, depth, ...size) => piece(1, tint, x, y, z + depth, ...size);
     const done = completed.includes(num);
-    if (num === 2) for (const side of [-1, 1]) tree(x + side * 2.1, -5.7, 3.2, 1.54);
+    if (num === 2) for (const side of [-1, 1]) tree(x + side * 2.1, z - 5.7, 3.2, 1.54);
     const wall = num === 2 ? 0xd4864b : color;
     box(wall, x, 1.95, -4.75, 6.12, 3.9, 3.86);
     box(wood, x, 0.27, -4.75, 6.3, 0.52, 4);
@@ -184,7 +210,7 @@ export function buildDistrict(root, completed) {
       for (const s of [-1, 0, 1])
         box(cream, x + s * 1.26, 7.66 - Math.abs(s) * 0.54, -4, 0.12, 0.58, 0.12, -s * 0.75);
     }
-    const door = group(root, x - 0.75, 0, -2.47);
+    const door = group(root, x - 0.75, 0, z - 2.47);
     const slab = place(
       door,
       new T.Mesh(
@@ -197,7 +223,7 @@ export function buildDistrict(root, completed) {
     );
     oval(slab, honey, 0.49, 0, 0.12, 0.099);
     label(slab, done ? '✓' : icon, 1, 1, 0, 0.39, 0.09, '#162b40', done ? '#69ffcc' : '#ffe6a0')();
-    label(root, name, 5.36, 0.98, x, 3.68, -2.29, '#14283e', '#fff3ce')();
+    label(root, name, 5.36, 0.98, x, 3.68, z - 2.29, '#14283e', '#fff3ce')();
     for (let i = 0; i < 10; i++) {
       ball(done ? 0x76ffc9 : i % 2 ? 0xffc169 : cream, x - 2.85 + i * 0.63, 3.16, -1.85, 0.077, 0.077, 0.074);
     }
@@ -225,7 +251,7 @@ export function buildDistrict(root, completed) {
   const residents = ['Charlie', 'Bob'].map((name, i) => {
     const person = friend(root, 0, name, false);
     person.base.scale.setScalar(0.76);
-    person.base.position.set(i ? 6 : -9, 0.07, 5.92);
+    person.base.position.set(i ? 6 : -9, 0.07, streets[i].z + 5.92);
     const balloon = group(person.body, 0.82, 3.8, 0);
     oval(balloon, i ? honey : coral, 0, 0, 0, 0.49, 0.61, 0.49);
     oval(balloon, cream, -0.17, 0.23, 0.39, 0.066, 0.11, 0.08);
