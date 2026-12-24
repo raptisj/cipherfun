@@ -59,7 +59,7 @@ export function makeExperience({ num, title, objective, realWorld, buildScene, b
       root.add(t);
     }
 
-    const api = { root, hud, engine, mover, timeline: ctx.timeline, onUpdate: null };
+    const api = { root, hud, engine, mover, world, timeline: ctx.timeline, onUpdate: null };
     const props = buildScene(api) ?? {};
     const plaque = props.mainProp ?? root;
     plaque.userData.inspect = () => ({
@@ -71,9 +71,8 @@ export function makeExperience({ num, title, objective, realWorld, buildScene, b
       note: 'Use Restart to reset the experiment. Everything here is replayable.',
     });
 
-    hud.setMission(`Concept #${num} — ${title}`, objective);
+    hud.setConcept(`Concept #${num} — ${title}`, objective, realWorld);
     hud.setObjectives([]);
-    hud.say([{ speaker: 'Lab', text: `${objective} Real world: ${realWorld}` }]);
     hud.setActions([{ element: buildPanel(api, props) }]);
 
     return {
@@ -81,7 +80,7 @@ export function makeExperience({ num, title, objective, realWorld, buildScene, b
       update: () => api.onUpdate?.(),
       dispose() {
         mover.clear();
-        hud.say(null);
+        hud.clearConcept();
         hud.clearActions();
       },
     };

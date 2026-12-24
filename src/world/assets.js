@@ -380,7 +380,7 @@ export function textBoard(worldWidth = 5) {
     ctx.textAlign = 'center';
     lines.forEach((line, i) => {
       ctx.fillStyle = typeof line === 'object' ? line.color : '#ffc83d';
-      ctx.fillText(typeof line === 'object' ? line.text : line, 320, 80 + i * 72);
+      ctx.fillText(typeof line === 'object' ? line.text : line, 320, 80 + i * 72, 600);
     });
     texture.needsUpdate = true;
   };

@@ -12,10 +12,20 @@
 
       <div id="hud" hidden>
         <header id="topbar">
-          <div id="mission-title"></div>
+          <div id="mission-title" tabindex="-1"></div>
           <div id="mission-objective"></div>
           <ul id="objectives" aria-label="Mission progress"></ul>
+          <button id="concept-description-open" type="button" aria-label="Read full description" aria-haspopup="dialog" aria-controls="concept-description" hidden></button>
         </header>
+
+        <dialog id="concept-description" aria-labelledby="concept-description-title">
+          <form method="dialog">
+            <h2 id="concept-description-title"></h2>
+            <button type="submit" class="action" autofocus>Close</button>
+          </form>
+          <p id="concept-description-objective"></p>
+          <p><strong>Real world</strong> <span id="concept-description-context"></span></p>
+        </dialog>
 
         <div id="dialogue" role="status" aria-live="polite"></div>
 
@@ -34,13 +44,9 @@
           <ol id="timeline-list"></ol>
         </div>
 
-        <div id="time-controls" role="group" aria-label="Time controls">
-          <button id="btn-play" aria-label="Play or pause">Play</button>
-          <button id="btn-step" aria-label="Step to next event">Step</button>
-          <button id="btn-speed" aria-label="Change speed">1×</button>
+        <div id="session-controls" role="group" aria-label="Session controls">
           <button id="btn-restart" aria-label="Restart mission">Restart</button>
           <button id="btn-menu" aria-label="Back to menu">Menu</button>
-          <span id="sim-time" aria-label="Simulated time">0.0s</span>
         </div>
 
         <footer id="action-tray" aria-label="Actions"></footer>

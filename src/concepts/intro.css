@@ -1,15 +1,15 @@
-#hud.intro > :not(#action-tray, #time-controls),
-.intro #time-controls > :not(#btn-menu, #btn-restart) {
+#hud.intro > :not(#action-tray, #session-controls),
+.intro #session-controls > :not(#btn-menu, #btn-restart) {
   display: none;
 }
-.intro #time-controls {
+.intro #session-controls {
   z-index: 2;
   left: 14px;
   top: 12px;
   bottom: auto;
   flex-direction: row-reverse;
 }
-.intro #time-controls button,
+.intro #session-controls button,
 .instrument .instrument-next {
   font: 600 14px var(--font);
   padding: 0 12px;

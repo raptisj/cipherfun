@@ -12,5 +12,3 @@ export class Clock {
     this.playing = false;
   }
 }
-
-export const SPEEDS = [1, 4, 16];
