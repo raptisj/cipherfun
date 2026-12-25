@@ -26,6 +26,7 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
     title,
     steps: ['The task', 'Experiment', 'Discovery', 'Party'],
     build: birthdaySet,
+    onNext: ctx.onNext,
     onExplore: () => game.reset(),
   });
   const { beat, set } = story;

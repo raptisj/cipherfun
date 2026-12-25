@@ -388,6 +388,10 @@ if ((await lightRows()) !== originalLights) throw new Error('Seed 42 did not res
 await clickAction('Pick random colors');
 await clickAction('Restart');
 await page.getByText('Test lights', { exact: true }).waitFor();
+await clickAction('Free play');
+await page.getByRole('button', { name: 'Back to city', exact: true }).click();
+await page.waitForURL('**/#city');
+await page.locator('.city-field').waitFor();
 
 await page.goto('http://localhost:5173/#concept/3');
 await page.getByText('Make a tag').waitFor();
