@@ -138,7 +138,10 @@ export function substitutionStory(ctx) {
   beat(
     0,
     'Alice',
-    'We only have shape stamps. Use the key to spell BOB so he can find his gift.',
+    {
+      problem: 'Bob’s gift needs a name tag, but the shop only has shape stamps.',
+      goal: 'Stamp BOB using the same shape each time a letter repeats.',
+    },
     'Make a tag',
     () => ask(),
   );
@@ -331,7 +334,10 @@ export function voteStory(ctx) {
   beat(
     0,
     'Bob',
-    'We need one badge for the whole party. Let’s count the votes to see which design wins!',
+    {
+      problem: 'The guests voted on a party badge, but the votes are all mixed up.',
+      goal: 'Group the votes by shape and find the most popular badge.',
+    },
     'See the votes',
     () => {
       row.hidden = true;

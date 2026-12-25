@@ -200,7 +200,15 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     controls.hidden = !tool;
     for (const [i, dot] of Array.from(progress.children).entries()) dot.classList.toggle('lit', i <= index);
     progress.setAttribute('aria-label', steps[index]);
-    caption.replaceChildren(el('strong', null, speaker), el('span', null, message));
+    if (index === 0) {
+      caption.replaceChildren(
+        el('strong', null, speaker + ' · ' + original),
+        el('span', null, message.problem),
+        el('span', 'story-goal', message.goal),
+      );
+    } else {
+      caption.replaceChildren(el('strong', null, speaker), el('span', null, message));
+    }
     actions.replaceChildren();
     if (label) {
       const primary = button(complete && lab.fromCity ? 'Back to city' : label, action);

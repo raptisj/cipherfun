@@ -250,7 +250,10 @@ export function messageLab(ctx) {
   beat(
     0,
     'Alice',
-    'Charlie needs the address for Bob’s surprise party. Let’s send it without giving Bob a clue!',
+    {
+      problem: 'Bob might read the invitation and spoil his surprise party.',
+      goal: 'Encrypt the address so only Charlie can read it.',
+    },
     'Send invitation',
     send,
   );
@@ -415,7 +418,10 @@ export function wheelLab(ctx) {
   beat(
     0,
     'Charlie',
-    'The party room is locked! Let’s turn the wheel to find the password hidden in FDNH.',
+    {
+      problem: 'The party room is locked, and our only clue is FDNH.',
+      goal: 'Turn the wheel to shift all four letters back and reveal the password.',
+    },
     'Try the wheel',
     puzzle,
   );

@@ -258,6 +258,12 @@
   line-height: 1.28;
   text-wrap: balance;
 }
+.story-goal {
+  display: block;
+  margin-top: 4px;
+  color: #ffda88;
+  font-weight: 600;
+}
 .story-caption strong {
   color: #81e7d4;
   font-size: 14px;
@@ -308,7 +314,11 @@
     padding: 4px 8px;
     display: block;
   }
-  .story-caption strong {
+  .story-caption:has(.story-goal) strong {
+    display: block;
+    font-size: 12px;
+  }
+  .story-caption:not(:has(.story-goal)) strong {
     display: none;
   }
   .instrument .pairs button {

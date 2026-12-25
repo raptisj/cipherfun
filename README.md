@@ -179,8 +179,9 @@ For a new story, follow the examples in `src/concepts/intro.js`, `src/concepts/p
 2. Call `createStory` with the scene builder, step names and free play reset.
    Reuse `story-cast.js` for characters and colors. Keep location-specific
    scenery in a separate module like `birthday.js`.
-3. Open with a sentence explaining what the character needs and why. Give
-   the player a concrete task, then show what changed. Use `beat` for short prompts, delayed
+3. Pass `{ problem, goal }` as the message for `beat(0, …)`. Write one sentence
+   explaining the story problem and one describing the player’s goal. The opening
+   shows the concept name and highlights the goal. Use later beats for short prompts, delayed
    hints and a single main action. Keep a tap alternative for drag gestures.
 4. Return `story.mission` so updates and cleanup run on the shared game loop.
    Check the standalone link, reduced motion, portrait and landscape layouts,
