@@ -137,7 +137,7 @@ export function substitutionStory(ctx) {
   set.show('gift');
   beat(
     0,
-    'Alice',
+    null,
     {
       problem: 'Bob’s gift needs a name tag, but the shop only has shape stamps.',
       goal: 'Stamp BOB using the same shape each time a letter repeats.',
@@ -151,7 +151,7 @@ export function substitutionStory(ctx) {
     const prompt = ['Which stamp goes with B?', 'Now stamp the O.', 'Another B! Which stamp goes here?'][
       cursor
     ];
-    beat(cursor + 1, 'Alice', message ?? prompt, null, null, {
+    beat(cursor + 1, null, message ?? prompt, null, null, {
       tool: true,
       hint: 'Tap the ' + motifs[key[letter]].name.toLowerCase() + ' for ' + letter + '.',
     });
@@ -175,7 +175,7 @@ export function substitutionStory(ctx) {
     row.hidden = true;
     beat(
       4,
-      'Alice',
+      null,
       'Two Bs, two stars. Same letter, same stamp!',
       'Wrap it',
       () => {
@@ -287,7 +287,7 @@ export function voteStory(ctx) {
   function ask(message) {
     beat(
       round ? 3 : 2,
-      'Bob',
+      null,
       message ?? (round ? 'Two more hearts! Who leads now?' : 'Which symbol got the most votes?'),
       null,
       null,
@@ -307,7 +307,7 @@ export function voteStory(ctx) {
     if (!round) {
       beat(
         2,
-        'Bob',
+        null,
         'Four stars! Wait, two votes just arrived.',
         'Add two hearts',
         () => {
@@ -333,7 +333,7 @@ export function voteStory(ctx) {
   set.show('vote');
   beat(
     0,
-    'Bob',
+    null,
     {
       problem: 'The guests voted on a party badge, but the votes are all mixed up.',
       goal: 'Group the votes by shape and find the most popular badge.',
@@ -342,7 +342,7 @@ export function voteStory(ctx) {
     () => {
       row.hidden = true;
       render(true);
-      beat(1, 'Bob', 'One badge, one vote. Let’s sort them.', 'Stack votes', sort, { tool: true });
+      beat(1, null, 'One badge, one vote. Let’s sort them.', 'Stack votes', sort, { tool: true });
     },
   );
   return story.mission;

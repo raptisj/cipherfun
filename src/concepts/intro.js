@@ -71,7 +71,7 @@ export function messageLab(ctx) {
         input.value = 'TREEHOUSE';
         input.readOnly = true;
         show(0);
-        beat(2, 'Alice', 'Hide the address before Bob peeks.', null, null, {
+        beat(2, null, 'Hide the address before Bob peeks.', null, null, {
           tool: true,
           hint: 'Slide the invitation down or tap Encrypt.',
         });
@@ -80,7 +80,7 @@ export function messageLab(ctx) {
   }
   function delivered() {
     set.show('puzzled', output.textContent);
-    beat(3, 'Alice', 'Sending the locked invitation…');
+    beat(3, null, 'Sending the locked invitation…');
     animate(
       0.86,
       (t) => {
@@ -96,7 +96,7 @@ export function messageLab(ctx) {
           (t) => (set.note.position.x = 2.8 * t),
           () => {
             show(2);
-            beat(4, 'Charlie', 'I have the secret key!', null, null, {
+            beat(4, null, 'Use Charlie’s secret key to open the invitation.', null, null, {
               tool: true,
               hint: 'Slide the gold key up to the lock.',
             });
@@ -249,7 +249,7 @@ export function messageLab(ctx) {
   set.show('send', 'TREEHOUSE');
   beat(
     0,
-    'Alice',
+    null,
     {
       problem: 'Bob might read the invitation and spoil his surprise party.',
       goal: 'Encrypt the address so only Charlie can read it.',
@@ -310,7 +310,7 @@ export function wheelLab(ctx) {
     input.hidden = true;
     hint.hidden = true;
     selected = 'F';
-    beat(1, 'Charlie', 'Turn back until the letters spell a treat.', null, null, {
+    beat(1, null, 'Turn back until the letters spell a treat.', null, null, {
       tool: true,
       hint: 'Tap − to move each letter back one place.',
     });
@@ -337,11 +337,11 @@ export function wheelLab(ctx) {
       if (cipher === 'CAKE') {
         row.hidden = true;
         drag = null;
-        beat(2, 'Charlie', 'CAKE! Every letter moved back three.', 'Open the door', celebrate, {
+        beat(2, null, 'CAKE! Every letter moved back three.', 'Open the door', celebrate, {
           tool: true,
         });
       } else {
-        beat(1, 'Charlie', 'What sweet treat is hiding here?', null, null, {
+        beat(1, null, 'What sweet treat is hiding here?', null, null, {
           tool: true,
           hint: 'Try three steps back from FDNH.',
         });
@@ -417,7 +417,7 @@ export function wheelLab(ctx) {
   set.show('clue', 'FDNH');
   beat(
     0,
-    'Charlie',
+    null,
     {
       problem: 'The party room is locked, and our only clue is FDNH.',
       goal: 'Turn the wheel to shift all four letters back and reveal the password.',

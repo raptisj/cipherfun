@@ -366,6 +366,9 @@ for (const [index, actions] of [
   await page.goto('http://localhost:5173/#city/' + (index + 5));
   for (const name of actions) {
     await page.getByRole('button', { name, exact: true }).click();
+    if (name === 'Pick random colors' && await page.locator('.story-caption strong').count()) {
+      throw new Error('Light Lab instructions should have no speaker label');
+    }
   }
   await clickAction('Back to city');
   await clickAction('Open city map');

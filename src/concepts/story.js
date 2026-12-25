@@ -207,7 +207,8 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
         el('span', 'story-goal', message.goal),
       );
     } else {
-      caption.replaceChildren(el('strong', null, speaker), el('span', null, message));
+      caption.replaceChildren(el('span', null, message));
+      if (speaker) caption.prepend(el('strong', null, speaker));
     }
     actions.replaceChildren();
     if (label) {

@@ -45,7 +45,7 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
       return;
     }
     if (story.playing) {
-      beat(ready ? 2 : 1, 'Charlie', message, null, null, { tool: true });
+      beat(ready ? 2 : 1, null, message, null, null, { tool: true });
       hint.hidden = true;
     } else {
       hint.hidden = false;
@@ -74,7 +74,7 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
   game.reset();
   opening = false;
   set.show('ready');
-  beat(0, 'Alice', request, start, begin);
+  beat(0, null, request, start, begin);
   return story.mission;
 }
 
