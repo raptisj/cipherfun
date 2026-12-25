@@ -333,10 +333,10 @@ export const lightStory = (ctx) =>
     8,
     'Random generation',
     'The light show',
-    'A seed starts the whole sequence. Each number in that sequence picks one color. For the party, the browser supplies six fresh random numbers from 0 to 3, one per light. Matches can happen by chance.',
+    'A seed starts the whole sequence. Each number in that sequence picks one color. The party row makes six separate picks. Every light can get 0, 1, 2 or 3, even if another light already has that number.',
     {
       problem: 'Bob saw us practice the light show. Now he knows which colors come next!',
-      goal: 'Repeat the practice lights, then mix up the colors to surprise Bob.',
+      goal: 'Repeat the practice lights, then pick random colors to surprise Bob.',
     },
     'Test lights',
     'Start show',
@@ -344,21 +344,8 @@ export const lightStory = (ctx) =>
     ({ tool, prompt, status, set, controls }) => {
       const showLights = range(6, (i) => oval(set.root, cream, (i - 2.5) * 0.81, 1.15, 2, 0.34));
       showLights.forEach((bulb) => (bulb.visible = false));
-      // The key stays visible even when a particular color is absent from both rows.
+      // Describe colors to screen readers while the board shows only the digits.
       const names = ['Red', 'Gold', 'Mint', 'Purple'];
-      colors.forEach((color, i) => {
-        label(
-          tool,
-          i + ' ' + names[i],
-          2.05,
-          0.88,
-          (i - 1.5) * 2.14,
-          3.35,
-          0.7,
-          '#' + color.toString(16).padStart(6, '0'),
-          '#0b1528',
-        )();
-      });
       // Keep practice in view while the player changes the second row.
       const rows = [1.05, -1.75].map((y) => {
         const title = sign(tool, '', 6.4, 0.81, 0, y + 1.06);
@@ -420,7 +407,10 @@ export const lightStory = (ctx) =>
             ? different + ' of 6 positions differ'
             : '✓  All 6 match';
         result(summary);
-        status('', [practice.description, other.description, summary].join('. '));
+        status(
+          party ? 'Each light picks 0–3' : 'Same seed, same pattern',
+          [practice.description, other.description, summary].join('. '),
+        );
       }
       function changeSeed(value) {
         seed = value;
@@ -459,9 +449,14 @@ export const lightStory = (ctx) =>
         const picks = Array.from(crypto.getRandomValues(new Uint8Array(6)), (v) => v % 4);
         light(rows[1], 'Party · 6 random picks', picks);
         compare();
+        // Six picks from four numbers always include a repeat. Prefer a pair
+        // of neighboring lights so players can spot it immediately.
+        const repeat =
+          picks.find((k, i) => k === picks[i - 1]) ?? picks.find((k, i) => picks.indexOf(k) !== i);
+        const count = picks.filter((k) => k === repeat).length;
         prompt(
-          'The seed controls the top row. Mix again picks six random numbers for the bottom row.',
-          [['Mix again', finale]],
+          `See how ${count} party lights got ${repeat}? Each light picks separately, so the same number can come up again.`,
+          [['Pick again', finale]],
           true,
         );
       }
