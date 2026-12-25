@@ -13,7 +13,7 @@ export function hasWebGL2() {
 // One WebGLRenderer, reused across missions. Mission content goes into
 // `root`, which is emptied and disposed on mission transitions.
 export function createWorld(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

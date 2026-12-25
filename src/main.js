@@ -1,3 +1,4 @@
+import { welcome } from './concepts/welcome.js';
 import { Vector3 } from 'three';
 import { cityWalk } from './concepts/city.js';
 import { workshop } from './concepts/workshop.js';
@@ -96,6 +97,7 @@ function boot() {
     hud.hide();
     $('start-screen').hidden = false;
     showPanel(panelName);
+    if (panelName === 'main') active = welcome(ensureWorld(), $('welcome-scene'), progress.settings);
     refreshMenu();
   }
 
@@ -238,7 +240,7 @@ function boot() {
   }
 
   function showPanel(which) {
-    $('main-menu').parentElement.hidden = which !== 'main';
+    $('welcome').hidden = which !== 'main';
     $('concept-panel').hidden = which !== 'concepts';
     $('settings-panel').hidden = which !== 'settings';
   }
@@ -281,9 +283,12 @@ function boot() {
   $('lesson-search').addEventListener('input', refreshConceptList);
 
   function refreshMenu() {
-    $('btn-play-game').textContent = progress.city || progress.finishedStories.length ? 'Continue' : 'Play';
-    $('city-summary').textContent =
-      chapter.name + ' · ' + progress.finishedStories.length + ' of ' + CONCEPTS.length + ' stories';
+    const completed = progress.finishedStories.length;
+    $('btn-play-game').querySelector('span').textContent = progress.city || completed ? 'Continue' : 'Play';
+    $('city-summary').textContent = chapter.name;
+    $('story-count').textContent = completed + ' / ' + CONCEPTS.length + ' stories';
+    $('city-progress').max = CONCEPTS.length;
+    $('city-progress').value = completed;
     $('opt-reduced-motion').checked = !!progress.settings.reducedMotion;
     $('opt-high-contrast').checked = !!progress.settings.highContrast;
     $('opt-low-quality').checked = !!progress.settings.lowQuality;
@@ -297,7 +302,10 @@ function boot() {
     });
   }
   $('btn-settings').addEventListener('click', () => showPanel('settings'));
-  $('btn-settings-back').addEventListener('click', () => showPanel('main'));
+  $('btn-settings-back').addEventListener('click', () => {
+    showMenu();
+    $('btn-settings').focus();
+  });
 
   const settingToggle = (id, key) => {
     $(id).addEventListener('change', (e) => {

@@ -14,7 +14,7 @@ street. Explore 75 stories across ten neighborhoods. Every location is
 available through **World**. Completing the local stories opens a three-part
 final challenge at the fountain. Earn a star, celebrate and travel onward.
 
-**All lessons** lets you search by topic, number or neighborhood. Choose a
+**Lessons** lets you search by topic, number or neighborhood. Choose a
 story or open **Free play** directly. Inside Free play, **Tools** switches
 lessons, reopens the story and lets you compare two local deliveries. Try
 the same note in open, private and signed form. Private notes use AES-GCM
@@ -96,7 +96,7 @@ the fountain after clearing a neighborhood to celebrate and continue to
 the next one. Finish Future City to launch the rocket.
 
 Use `#city/1` through `#city/75` to share a room, or `#district/9` to open
-Secret Harbor. Each district uses its first lesson number. **All lessons**
+Secret Harbor. Each district uses its first lesson number. **Lessons**
 opens `#concepts`. Use `#free/N` for direct Free play. The existing `#concept/N` links still work.
 
 The opening stops live in `src/concepts/district.js`. The remaining stops

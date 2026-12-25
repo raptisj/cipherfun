@@ -110,9 +110,6 @@
 #concept-list {
   max-height: calc(94dvh - 190px);
 }
-#city-summary {
-  margin: 5px 0 22px;
-}
 @media (max-width: 400px) {
   #hud.intro:has(#play-tools) #session-controls {
     left: 6px;

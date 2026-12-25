@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./cipherfun.svg" />
+    <meta name="theme-color" content="#102751" />
+    <meta name="description" content="Explore Cipher City in 75 playable stories. Solve puzzles to learn how secret messages, passwords and online safety work." />
     <title>CipherFun — Cipher City</title>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
@@ -53,14 +56,22 @@
       </div>
 
       <div id="start-screen">
-        <div class="menu-panel">
-          <h1>CipherFun</h1>
-          <p id="city-summary" class="tagline"></p>
-          <nav id="main-menu">
-            <button id="btn-play-game" class="primary">Play</button>
-            <button id="btn-settings">Settings</button>
+        <main class="welcome" id="welcome">
+          <button id="btn-settings" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.2.7 2.1 2.3 1-.7 3.8-2.6.1-1.4 1.8.4 2.5-3.5 1.8-1.7-2-2 .2-2 .1-1.7 1.7-3.5-1.8.4-2.5-1.4-1.8-2.6-.1-.7-3.8 2.3-1 .7-2.1-1.3-2.2 2.8-3 2.3 1.2 2-.9Z"/><circle cx="12" cy="12.5" r="3.6"/></svg>
+          </button>
+          <div class="welcome-intro">
+            <div class="eyebrow">A cybersecurity adventure</div>
+            <h1>Cipher<span>Fun</span></h1>
+            <p>Explore Cipher City with three friends. Solve puzzles to send secret messages, spot scams and protect your data.</p>
+          </div>
+          <div id="welcome-scene" role="img" aria-label="Alice holds a secret letter as Bob and Charlie wave in Cipher City"></div>
+          <nav id="main-menu" aria-label="Start game">
+            <button id="btn-play-game" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 1 9 3L21 11Q22 12 21 13L9 21Q6 23 6 20Z"/></svg><span>Play</span></button>
+            <div class="progress-label"><strong id="city-summary"></strong><span id="story-count"></span></div>
+            <progress id="city-progress" aria-label="Stories completed" max="75" value="0"></progress>
           </nav>
-        </div>
+        </main>
         <div class="menu-panel" id="concept-panel" hidden>
           <h2>All lessons</h2>
           <input type="search" id="lesson-search" aria-label="Find a lesson" placeholder="Search lessons or neighborhoods" />

@@ -21,23 +21,6 @@
   border-radius: 20px;
   text-align: center;
 }
-.city-top {
-  top: 10px;
-  width: min(560px, 96%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px;
-  gap: 4px;
-}
-.city-title {
-  display: grid;
-  font-size: 18px;
-}
-.city-title span {
-  font-size: 12px;
-  color: #99e6da;
-}
 .city button.action {
   font: 600 14px var(--font);
   padding: 7px 12px;
@@ -83,20 +66,6 @@
   background: #ffcf61;
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .city-top {
-    top: 4px;
-    border: none;
-    background: none;
-    box-shadow: none;
-    width: 98%;
-    padding: 0;
-    pointer-events: none;
-  }
-  .city-top button {
-    pointer-events: auto;
-    background: #102039;
-  }
-  .city-title,
   .city-dock p {
     display: none;
   }
@@ -109,21 +78,6 @@
   .city-dock button.primary {
     min-width: 120px;
   }
-}
-@media (max-width: 360px) {
-  .city-top button.action {
-    padding: 5px;
-    font-size: 12px;
-  }
-  .city-title {
-    font-size: 16px;
-  }
-}
-.city button.city-title {
-  padding: 2px 6px;
-  min-width: 0;
-  background: #193753;
-  line-height: 1.2;
 }
 .street-map {
   margin: auto;
@@ -201,9 +155,6 @@
   pointer-events: none;
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .city button.city-title {
-    display: grid;
-  }
   .street-map {
     padding: 5px;
     width: min(95vw, 90dvh);
@@ -253,12 +204,6 @@
 }
 .city .atlas small {
   color: #81e7d4;
-}
-@media (max-width: 460px) {
-  .city-top button.action {
-    padding: 5px;
-    font-size: 12px;
-  }
 }
 #concept-list li {
   display: flex;
@@ -320,5 +265,99 @@
   }
   .city .finale p:not(:empty) {
     margin: 6px 0;
+  }
+}
+
+.city-top {
+  top: max(10px, env(safe-area-inset-top));
+  width: min(580px, 96%);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  background: #0f203af7;
+  font-family: var(--display);
+}
+.city .city-top button.action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 4px;
+  font: 500 12px/1 var(--display);
+  border: none;
+  background: none;
+  color: #d5e7fc;
+}
+.city-top svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.city .city-top button.action:hover,
+.city .city-top button.action:focus-visible {
+  background: #234567;
+  color: #ffdb7c;
+}
+.city .city-top > button.action {
+  background: #223b5a;
+}
+.street-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 0 clamp(6px, 2.4vw, 16px);
+  line-height: 1.07;
+}
+.street-info strong {
+  font-weight: 600;
+  font-size: clamp(14px, 3.8vw, 18px);
+}
+.street-info span {
+  color: #81e7d4;
+  font-size: 13px;
+  font-weight: 500;
+}
+.city-routes {
+  display: grid;
+  grid-template-columns: repeat(3, clamp(46px, 13.2vw, 68px));
+  border-left: 1px solid #ffffff30;
+  padding-left: 3px;
+}
+.city .city-dock {
+  background: #0f203af7;
+}
+.city .city-dock button.primary {
+  font: 600 17px var(--display);
+  background: linear-gradient(#ffdb6c, #ffc33e);
+  color: #382342;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .city-top {
+    top: 4px;
+    width: min(460px, 94%);
+    padding: 3px;
+  }
+  .city .city-top button.action {
+    min-height: 44px;
+  }
+  .city-routes {
+    grid-template-columns: repeat(3, 58px);
+  }
+}
+@media (max-width: 350px) {
+  .city .city-top button.action {
+    font-size: 11px;
+  }
+  .street-info strong {
+    font-size: 13px;
   }
 }

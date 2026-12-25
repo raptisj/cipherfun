@@ -1,3 +1,4 @@
+import { navigation } from './navigation.js';
 import * as T from 'three';
 import { buildDistrict } from './district.js';
 import { el, button } from './framework.js';
@@ -24,7 +25,6 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
   const field = el('div', 'city-field');
   field.tabIndex = 0;
   field.setAttribute('aria-label', 'Walk with arrow keys or WASD, drag to steer, or tap a destination.');
-  const top = el('div', 'city-top');
   const map = el('dialog', 'street-map');
   map.setAttribute('aria-label', 'Cipher City map');
   const mapBoard = el('div', 'street-plan');
@@ -37,7 +37,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
   );
   app.append(map);
   const nextStop = stops.find((s) => !done.includes(s.num));
-  const title = button('', () => {
+  const openMap = button('', () => {
     if (entering) return;
     release();
     keys.clear();
@@ -46,11 +46,8 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     here.style.top = mapZ(pos.z);
     map.showModal();
   });
-  title.classList.add('city-title');
-  title.setAttribute('aria-label', 'Open city map');
   const locationName = el('strong');
   const count = stops.filter((s) => done.includes(s.num)).length;
-  title.append(locationName, el('span', null, 'Map  ·  ' + count + ' / ' + stops.length));
   const mapX = (x) => ((x + 21) / 42) * 100 + '%';
   const mapZ = (z) => ((z + 46) / 54) * 100 + '%';
   for (const x of lanes) {
@@ -126,7 +123,15 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     atlas.showModal();
     destinations.querySelector('[aria-current]').scrollIntoView({ block: 'center' });
   });
-  top.append(back, title, worldMap, list);
+  const top = navigation({
+    home: back,
+    map: openMap,
+    world: worldMap,
+    lessons: list,
+    locationName,
+    count,
+    total: stops.length,
+  });
   const pad = el('div', 'city-pad');
   const thumb = el('div');
   pad.append(thumb);
