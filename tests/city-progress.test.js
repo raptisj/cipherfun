@@ -1,3 +1,4 @@
+import { facts, nextFact } from '../src/concepts/facts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadProgress, saveProgress, resetProgress } from '../src/storage.js';
@@ -32,11 +33,13 @@ test('Existing story and settings data survive the move to one city', (t) => {
   assert.equal(progress.lastMissionId, undefined);
   assert.deepEqual(progress.completedFinales, []);
   progress.completedFinales.push(9);
+  nextFact(progress, 'history');
   progress.city = { start: 9, x: 0, z: -18 };
   saveProgress(progress);
   assert.deepEqual(loadProgress(), progress);
   resetProgress();
   assert.equal(loadProgress().city, null);
+  assert.deepEqual(loadProgress().factCursor, {});
   assert.deepEqual(loadProgress().completedFinales, []);
 });
 test('Each neighborhood has three distinct finale decisions with feedback', () => {
@@ -51,4 +54,14 @@ test('Each neighborhood has three distinct finale decisions with feedback', () =
       assert.notEqual(correct, other);
     }
   }
+});
+
+test('Residents finish their own set of facts before repeating', () => {
+  const progress = { factCursor: {} };
+  for (const topic of Object.keys(facts)) {
+    const seen = facts[topic].map(() => nextFact(progress, topic));
+    assert.equal(new Set(seen).size, facts[topic].length);
+    assert.equal(nextFact(progress, topic), seen[0]);
+  }
+  assert.equal(nextFact(progress, 'history'), facts.history[1]);
 });

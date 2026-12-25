@@ -1,0 +1,100 @@
+.city .talk-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  touch-action: none;
+}
+.talk-bubble span {
+  position: relative;
+  border: 2px solid #142947;
+  background: #fff5d6;
+  color: #162c4c;
+  box-shadow: 0 3px 0 #13254355;
+  font: bold 17px/21px var(--font);
+  letter-spacing: 1px;
+  width: 38px;
+  height: 26px;
+  border-radius: 12px;
+}
+.talk-bubble span::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 13px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: inherit;
+  border-right: 2px solid #142947;
+  border-bottom: 2px solid #142947;
+}
+.talk-bubble:is(:hover, :focus-visible) span {
+  background: #ffcf61;
+}
+.resident-chat {
+  margin: auto auto max(16px, env(safe-area-inset-bottom));
+  width: min(94vw, 420px);
+  max-height: 88dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 18px;
+  background: #10233e;
+  color: #fff6e3;
+  border: 1px solid #537390;
+  border-radius: 22px;
+  box-shadow: 0 12px 32px #05152b80;
+}
+.resident-chat::backdrop {
+  background: #06122566;
+}
+.resident-chat header,
+.resident-chat div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.resident-chat strong {
+  color: #ffd05c;
+  font: 600 23px var(--display);
+}
+.resident-chat.history strong {
+  color: #80ead6;
+}
+.resident-chat header span {
+  font: 500 14px var(--display);
+  color: #bfcee6;
+}
+.resident-chat p {
+  line-height: 1.45;
+  margin: 12px 0 18px;
+  font-size: 16px;
+}
+.city .resident-chat button.action {
+  flex: 1;
+  padding: 6px;
+  min-height: 46px;
+  font: 550 16px var(--display);
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .resident-chat {
+    width: min(92vw, 540px);
+    padding: 12px;
+  }
+  .resident-chat p {
+    margin: 6px 0 10px;
+  }
+}
+.resident-chat.above {
+  margin: max(16px, env(safe-area-inset-top)) auto auto;
+}
+.city:has(.resident-chat[open]) .talk-bubble span {
+  visibility: hidden;
+}

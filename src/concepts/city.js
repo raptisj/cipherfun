@@ -1,3 +1,4 @@
+import { residentChat } from './chat.js';
 import { navigation } from './navigation.js';
 import * as T from 'three';
 import { buildDistrict } from './district.js';
@@ -185,6 +186,12 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
   const storefronts = stops.map(
     (s) => new T.Box3(new T.Vector3(s.x - 3.18, 0, s.z - 6.8), new T.Vector3(s.x + 3.18, 4.4, s.z - 2.28)),
   );
+  const chat = residentChat(app, field, residents, progress, save, () => {
+    keys.clear();
+    release();
+    target = null;
+    welcome = false;
+  });
   function fit() {
     const aspect = innerWidth / innerHeight;
     const h = Math.max(21, 16 / aspect);
@@ -246,8 +253,9 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
   listen(field, 'pointerdown', (e) => {
     if (!e.isPrimary || entering || e.button !== 0) return;
     welcome = false;
+    const bubble = e.target.closest('.talk-bubble');
     field.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, moved: false };
+    drag = { x: e.clientX, y: e.clientY, moved: false, bubble };
     target = null;
   });
   listen(field, 'pointermove', (e) => {
@@ -264,7 +272,10 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
   });
   listen(field, 'pointerup', (e) => {
     if (!drag || !e.isPrimary) return;
-    if (!drag.moved) tap(e);
+    if (!drag.moved) {
+      if (drag.bubble) drag.bubble.click();
+      else tap(e);
+    }
     release();
   });
   listen(field, 'lostpointercapture', release);
@@ -273,7 +284,16 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     release();
   });
   listen(window, 'keydown', (e) => {
-    if (map.open || atlas.open || challenge.dialog.open || e.ctrlKey || e.altKey || e.metaKey || entering)
+    if (
+      chat.dialog.open ||
+      map.open ||
+      atlas.open ||
+      challenge.dialog.open ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      entering
+    )
       return;
     const key = e.key.toLowerCase();
     if (['arrowleft', 'arrowup', 'arrowright', 'arrowdown', 'a', 'w', 's', 'd'].includes(key)) {
@@ -290,6 +310,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
   }
   const travel = new T.Vector2();
   function update(dt) {
+    if (chat.dialog.open) return;
     clock += dt;
     const stride = dt * 5.6;
     if (!target?.path.length) target = null;
@@ -447,7 +468,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
               ? 'All stops complete! Meet at the fountain.'
               : welcome
                 ? chapter.goal
-                : 'Drag to walk · Tap a shop to enter';
+                : 'Drag to walk · Tap a speech bubble to chat';
     if (hint.textContent !== text) hint.textContent = text;
     const edge = Math.max(0, 22 - camera.right * 0.5);
     focus.x = clamp(pos.x, -edge, edge);
@@ -455,6 +476,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     camera.position.set(focus.x, 23, focus.z + 20);
     camera.lookAt(focus);
     camera.updateMatrixWorld();
+    chat.place(camera, entering);
     projected.set(suggested?.x ?? 0, 0.18, (suggested?.z ?? streets[1].z) - 1.18).project(camera);
     marker.style.left = clamp(((projected.x + 1) * innerWidth) / 2, 24, innerWidth - 24) + 'px';
     const y = ((1 - projected.y) * innerHeight) / 2;

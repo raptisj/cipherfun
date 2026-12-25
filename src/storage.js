@@ -7,6 +7,7 @@ const DEFAULTS = {
   exploredConceptNums: [],
   finishedStories: [],
   city: null,
+  factCursor: {},
   settings: {
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     highContrast: false,
@@ -46,6 +47,7 @@ export function loadProgress() {
   return {
     ...structuredClone(DEFAULTS),
     ...data,
+    factCursor: { ...data.factCursor },
     settings: { ...DEFAULTS.settings, ...(data.settings ?? {}) },
   };
 }

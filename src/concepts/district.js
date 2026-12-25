@@ -303,11 +303,7 @@ export function buildDistrict(root, completed, stops, chapter) {
     const person = friend(root, 0, name, false);
     person.base.scale.setScalar(0.76);
     person.base.position.set(i ? 6 : -9, 0.07, streets[i].z + 5.92);
-    const balloon = group(person.body, 0.82, 3.8, 0);
-    oval(balloon, i ? honey : coral, 0, 0, 0, 0.49, 0.61, 0.49);
-    oval(balloon, cream, -0.17, 0.23, 0.39, 0.066, 0.11, 0.08);
-    oval(balloon, cream, 0, -1.59, 0, 0.018, 1.18, 0.018);
-    return person;
+    return { ...person, name, topic: name === 'Charlie' ? 'history' : 'everyday' };
   });
   const trail = Array.from({ length: 10 }, () => oval(root, 0x218080, 0, 0.07, 0, 0.09, 0.02, 0.09));
   const boat = group(root, 0, -0.78, 10);

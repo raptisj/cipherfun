@@ -14,6 +14,10 @@ street. Explore 75 stories across ten neighborhoods. Every location is
 available through **World**. Completing the local stories opens a three-part
 final challenge at the fountain. Earn a star, celebrate and travel onward.
 
+Tap a passerby or their speech bubble to chat. Charlie shares stories
+from cryptography history and Bob explains everyday uses. Choose **Another
+fact** to keep chatting or **Keep walking** to return to the street.
+
 **Lessons** lets you search by topic, number or neighborhood. Choose a
 story or open **Free play** directly. Inside Free play, **Tools** switches
 lessons, reopens the story and lets you compare two local deliveries. Try
