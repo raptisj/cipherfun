@@ -31,10 +31,11 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
   const { beat, set } = story;
   block(tool, honey, 9.38, 8.64, 0.52, 0, 0, -0.52, 0.25);
   block(tool, navy, 9.15, 8.4, 0.51, 0, 0, -0.34, 0.23);
-  const display = sign(tool, '', 8.52, 1, 0, 3.35);
-  function status(text, description = text) {
+  let display;
+  function status(text) {
+    display ??= sign(tool, '', 8.52, 1, 0, 3.35);
     display(text);
-    stage.setAttribute('aria-label', description);
+    stage.setAttribute('aria-label', text);
   }
   let opening = true,
     begin;
@@ -60,7 +61,7 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
     game.finish?.();
     beat(3, concept, lesson, 'Next →', ctx.onNext, { complete: true });
   }
-  const game = build({ tool, prompt, status, set, controls });
+  const game = build({ tool, prompt, status, set, controls, stage });
   let age = 0;
   lab.mission.update = (dt) => {
     if (!tool.visible) return;
@@ -341,18 +342,18 @@ export const lightStory = (ctx) =>
     'Test lights',
     'Start show',
     'One seed repeats a whole pattern. For the party, we picked a random number for each light!',
-    ({ tool, prompt, status, set, controls }) => {
+    ({ tool, prompt, stage, set, controls }) => {
       const showLights = range(6, (i) => oval(set.root, cream, (i - 2.5) * 0.81, 1.15, 2, 0.34));
       showLights.forEach((bulb) => (bulb.visible = false));
       // Describe colors to screen readers while the board shows only the digits.
       const names = ['Red', 'Gold', 'Mint', 'Purple'];
       // Keep practice in view while the player changes the second row.
-      const rows = [1.05, -1.75].map((y) => {
-        const title = sign(tool, '', 6.4, 0.81, 0, y + 1.06);
+      const rows = [1.98, -1.38].map((y) => {
+        const title = sign(tool, '', 6.4, 0.94, 0, y + 1.25);
         const lights = range(6, (i) => {
-          const x = (i - 2.5) * 1.36;
-          const bulb = oval(tool, cream, x, y, 0.3, 0.63, 0.63, 0.3);
-          const write = sign(tool, '·', 0.81, 0.85, x, y, 0.65);
+          const x = (i - 2.5) * 1.44;
+          const bulb = oval(tool, cream, x, y, 0.3, 0.68, 0.68, 0.3);
+          const write = sign(tool, '·', 0.89, 0.95, x, y, 0.65);
           return { bulb, write };
         });
         return { title, lights };
@@ -407,10 +408,7 @@ export const lightStory = (ctx) =>
             ? different + ' of 6 positions differ'
             : '✓  All 6 match';
         result(summary);
-        status(
-          party ? 'Each light picks 0–3' : 'Same seed, same pattern',
-          [practice.description, other.description, summary].join('. '),
-        );
+        stage.setAttribute('aria-label', [practice.description, other.description, summary].join('. '));
       }
       function changeSeed(value) {
         seed = value;
@@ -447,7 +445,7 @@ export const lightStory = (ctx) =>
       function finale() {
         party = true;
         const picks = Array.from(crypto.getRandomValues(new Uint8Array(6)), (v) => v % 4);
-        light(rows[1], 'Party · 6 random picks', picks);
+        light(rows[1], 'Party · random colors', picks);
         compare();
         // Six picks from four numbers always include a repeat. Prefer a pair
         // of neighboring lights so players can spot it immediately.
@@ -455,7 +453,7 @@ export const lightStory = (ctx) =>
           picks.find((k, i) => k === picks[i - 1]) ?? picks.find((k, i) => picks.indexOf(k) !== i);
         const count = picks.filter((k) => k === repeat).length;
         prompt(
-          `See how ${count} party lights got ${repeat}? Each light picks separately, so the same number can come up again.`,
+          `See how ${count} party lights got ${repeat}? We choose a color for each light separately, so colors can repeat.`,
           [['Pick again', finale]],
           true,
         );
