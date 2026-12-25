@@ -375,7 +375,13 @@ for (const [index, actions] of [
 await page.locator('.street-plan button').nth(7).click();
 await page.waitForURL('**/#city/8');
 await clickAction('Free play');
-await clickAction('Use 43 again');
+await clickAction('Use 42 again');
+const lightRows = () => page.locator('.instrument-stage').getAttribute('aria-label');
+const originalLights = await lightRows();
+await clickAction('Increase seed');
+if ((await lightRows()) === originalLights) throw new Error('Practice seed did not change');
+await clickAction('Back to 42');
+if ((await lightRows()) !== originalLights) throw new Error('Seed 42 did not restore the practice lights');
 await clickAction('Pick random colors');
 await clickAction('Restart');
 await page.getByText('Test lights', { exact: true }).waitFor();

@@ -430,3 +430,18 @@
   border-style: solid;
   outline: 2px solid white;
 }
+.light-seed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+}
+.instrument .light-seed input {
+  flex: 0 1 66px;
+  font-size: 18px;
+}
+.instrument .light-seed button.action {
+  padding: 4px 8px;
+  font-size: 14px;
+}

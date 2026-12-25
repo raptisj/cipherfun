@@ -60,7 +60,7 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
     game.finish?.();
     beat(3, concept, lesson, 'Next →', ctx.onNext, { complete: true });
   }
-  const game = build({ tool, prompt, status, set, guided: () => story.playing });
+  const game = build({ tool, prompt, status, set, controls });
   let age = 0;
   lab.mission.update = (dt) => {
     if (!tool.visible) return;
@@ -341,7 +341,7 @@ export const lightStory = (ctx) =>
     'Test lights',
     'Start show',
     'One seed repeats a whole pattern. For the party, we picked a random number for each light!',
-    ({ tool, prompt, status, set, guided }) => {
+    ({ tool, prompt, status, set, controls }) => {
       const showLights = range(6, (i) => oval(set.root, cream, (i - 2.5) * 0.81, 1.15, 2, 0.34));
       showLights.forEach((bulb) => (bulb.visible = false));
       // The key stays visible even when a particular color is absent from both rows.
@@ -371,66 +371,106 @@ export const lightStory = (ctx) =>
         return { title, lights };
       });
       const result = sign(tool, '', 7.6, 0.9, 0, -3.27);
-      let seed = 41,
-        practice,
-        age,
-        replayed;
-      function pattern() {
-        const rng = seededRng(seed);
+      const seedBar = el('div', 'light-seed');
+      const input = el('input');
+      input.inputMode = 'numeric';
+      input.maxLength = 4;
+      input.setAttribute('aria-label', 'Practice seed');
+      const down = button('−', () => changeSeed(seed - 1));
+      const up = button('+', () => changeSeed(seed + 1));
+      down.setAttribute('aria-label', 'Decrease seed');
+      up.setAttribute('aria-label', 'Increase seed');
+      const restore = button('Back to 42', () => changeSeed(42));
+      seedBar.append(el('span', null, 'Seed'), down, input, up, restore);
+      controls.insertBefore(seedBar, controls.lastElementChild);
+      input.onfocus = () => input.select();
+      input.oninput = () => {
+        input.value = input.value.replace(/[^0-9]/g, '');
+        if (input.value) changeSeed(Number(input.value));
+      };
+      input.onblur = () => {
+        input.value = String(seed);
+      };
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') input.blur();
+      };
+
+      let seed, age, replayed, party;
+      function pattern(value) {
+        const rng = seededRng(value);
         return range(6, () => Math.floor(rng() * colors.length));
       }
       function light(row, name, values) {
         age = 0;
         row.title(name);
+        row.values = values;
         row.description = name + ' ' + values.map((k) => k + ' ' + names[k]).join(', ');
-        status('', rows.map((r) => r.description).join('. '));
         row.lights.forEach(({ bulb, write }, i) => {
           const k = values[i];
           bulb.material.color.setHex(colors[k] ?? 0x465b75);
           write(k === undefined ? '·' : String(k));
         });
       }
+      function compare() {
+        const [practice, other] = rows;
+        const different = other.values.filter((k, i) => k !== practice.values[i]).length;
+        const summary = !replayed
+          ? 'One number per light'
+          : different
+            ? different + ' of 6 positions differ'
+            : '✓  All 6 match';
+        result(summary);
+        status('', [practice.description, other.description, summary].join('. '));
+      }
+      function changeSeed(value) {
+        seed = value;
+        input.value = String(seed);
+        down.disabled = seed === 0;
+        up.disabled = seed === 9999;
+        restore.disabled = seed === 42;
+        light(rows[0], 'Practice · seed ' + seed, pattern(seed));
+        compare();
+        if (replayed && !party) {
+          prompt(
+            seed === 42
+              ? 'A seed is a starting number. Try another seed, then go back to 42 to see the same lights.'
+              : 'Only the practice row changed. Go back to 42 to match the replay.',
+            [['Pick random colors', finale]],
+          );
+        }
+      }
       function reset() {
-        seed++;
-        replayed = false;
-        practice = pattern();
-        light(rows[0], 'Practice · start at ' + seed, practice);
+        replayed = party = false;
+        seedBar.hidden = true;
         light(rows[1], 'Your replay', []);
-        result('One number per light');
-        prompt(
-          'Starting with ' + seed + ' gives us six numbers. Each one picks a color. Can you repeat them?',
-          [['Use ' + seed + ' again', replay]],
-        );
+        changeSeed(42);
+        prompt('Starting with 42 gives us six numbers. Each one picks a color. Can you repeat them?', [
+          ['Use 42 again', replay],
+        ]);
       }
       function replay() {
         replayed = true;
-        light(rows[1], 'Replay · start at ' + seed, pattern());
-        result('✓  All 6 match');
-        prompt(
-          'That starting number is called a seed. The same seed gives us the same six numbers every time.',
-          [['Pick random colors', finale]],
-        );
+        seedBar.hidden = false;
+        light(rows[1], 'Replay · seed 42', pattern(42));
+        changeSeed(42);
       }
       function finale() {
+        party = true;
         const picks = Array.from(crypto.getRandomValues(new Uint8Array(6)), (v) => v % 4);
         light(rows[1], 'Party · 6 random picks', picks);
-        const changed = picks.filter((color, i) => color !== practice[i]).length;
-        result(changed + ' of 6 lights changed');
+        compare();
         prompt(
-          changed === 0
-            ? 'We picked a random number from 0 to 3 for each light. All six matched by chance!'
-            : changed === 6
-              ? 'We picked a random number from 0 to 3 for each light. All six changed this time!'
-              : 'Each light got a random number from 0 to 3. Where the numbers match, the colors match too.',
-          [['Mix again', finale], ...(!guided() ? [['New number', reset]] : [])],
+          'The seed controls the top row. Mix again picks six random numbers for the bottom row.',
+          [['Mix again', finale]],
           true,
         );
       }
       return {
         reset,
         tap({ y }) {
-          if (y > 0 || !replayed) replay();
-          else finale();
+          if (!replayed) replay();
+          else if (y < 0) finale();
+          else changeSeed(seed === 9999 ? 0 : seed + 1);
         },
         finish() {
           showLights.forEach((lamp, i) => {
