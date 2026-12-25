@@ -329,7 +329,7 @@ await backToMenu();
 
 // ---------- Concept Lab ----------
 await clickAction('Concept Lab');
-await page.locator('.city-route button').first().click();
+await clickAction('Visit Post Office');
 await page.waitForURL('**/#city/1');
 await page.getByText('Send invitation', { exact: true }).waitFor();
 await page.getByRole('button', { name: 'Return to city' }).click();
@@ -368,9 +368,11 @@ for (const [index, actions] of [
     await page.getByRole('button', { name, exact: true }).click();
   }
   await clickAction('Back to city');
-  await page.locator('.city-route button').nth(index + 4).filter({ hasText: '✓' }).waitFor();
+  await clickAction('Open city map');
+  await page.locator('.street-plan button').nth(index + 4).filter({ hasText: '✓' }).waitFor();
+  if (index < 3) await page.locator('.street-map').getByRole('button', { name: 'Close' }).click();
 }
-await page.locator('.city-route button').last().click();
+await page.locator('.street-plan button').nth(7).click();
 await page.waitForURL('**/#city/8');
 await clickAction('Free play');
 await clickAction('Replay seed');
@@ -381,7 +383,7 @@ await page.getByText('Test lights', { exact: true }).waitFor();
 await page.goto('http://localhost:5173/#concept/3');
 await page.getByText('Make a tag').waitFor();
 await page.reload();
-await clickAction('Make a tag');
+await page.locator('.room-prop').click();
 await clickAction('Diamond');
 await page.getByText('Check the key for B.', { exact: false }).waitFor();
 for (const name of ['Star', 'Heart', 'Star', 'Wrap it']) {
@@ -398,7 +400,7 @@ await clickAction('Reveal the machine design');
 await page.getByRole('button', { name: 'Hide the machine design', expanded: true }).waitFor();
 if (await page.locator('#inspector').isVisible()) throw new Error('Machine controls opened the inspector');
 await page.click('.instrument-next');
-await clickAction('See the votes');
+await page.locator('.room-prop').click();
 await clickAction('Stack votes');
 await clickAction('Diamond, 2 votes');
 await clickAction('Star, 4 votes');
@@ -443,6 +445,13 @@ await shot('48-concept-caesar');
 await page.click('#btn-restart');
 await page.getByRole('button', { name: 'Try the wheel' }).waitFor();
 await page.click('#btn-menu');
+
+// The eight stories above unlock the shared fountain celebration.
+await page.goto('http://localhost:5173/#city');
+await clickAction('Join the party');
+await page.getByRole('button', { name: 'Blow out candles' }).click({ timeout: 90000 });
+await page.getByText('Happy birthday, Bob! You made it happen.', { exact: true }).waitFor();
+await clickAction('All lessons');
 
 // #21 Hash functions: avalanche microscope
 await page.locator('#concept-list a', { hasText: 'Hash functions' }).click();

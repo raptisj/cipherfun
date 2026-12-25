@@ -46,7 +46,7 @@
 }
 .city-dock {
   bottom: max(10px, env(safe-area-inset-bottom));
-  width: min(510px, 96%);
+  width: min(390px, 94%);
   padding: 9px;
   display: grid;
   gap: 7px;
@@ -55,27 +55,6 @@
   font-size: 14px;
   margin: 0;
   color: #e5f3ff;
-}
-.city-route {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(84px, 1fr);
-  overflow-x: auto;
-  touch-action: pan-x;
-  overscroll-behavior-x: contain;
-  gap: 4px;
-}
-.city-route button.action {
-  padding: 4px;
-  font-size: 12px;
-  color: #dbeaff;
-}
-.city-route .visited {
-  color: #81ffcc !important;
-}
-.city-route .current {
-  border-color: #ffcf61;
-  background: #3e3740;
 }
 .city-marker {
   pointer-events: none;
@@ -124,11 +103,8 @@
   .city-dock {
     display: flex;
     bottom: 4px;
-    width: min(810px, 98%);
+    width: auto;
     padding: 4px;
-  }
-  .city-route {
-    grid-auto-columns: minmax(74px, 1fr);
   }
   .city-dock button.primary {
     min-width: 120px;

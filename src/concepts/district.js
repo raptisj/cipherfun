@@ -1,3 +1,4 @@
+import { decorate } from './rewards.js';
 import { shops, streets, lanes, blocks } from './streets.js';
 import * as T from 'three';
 import { group, label, oval, friend, cream, honey, mint, coral } from './story-cast.js';
@@ -229,6 +230,7 @@ export function buildDistrict(root, completed) {
     }
     return door;
   });
+  const rewards = decorate(root, stops, completed, box, ball);
   const batches = shapes.map((pieces, i) => {
     const geometry = i ? new T.SphereGeometry(1, 10, 8) : new T.BoxGeometry();
     const batch = new T.InstancedMesh(
@@ -273,5 +275,16 @@ export function buildDistrict(root, completed) {
   const sun = new T.DirectionalLight(0xffdfb8, 1.55);
   sun.position.set(-6, 10, 6);
   root.add(sun);
-  return { doors, player, residents, trail, boat, dispose: () => batches.forEach((b) => b.dispose()) };
+  return {
+    rewards,
+    doors,
+    player,
+    residents,
+    trail,
+    boat,
+    dispose() {
+      rewards.dispose();
+      batches.forEach((b) => b.dispose());
+    },
+  };
 }

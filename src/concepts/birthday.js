@@ -2,7 +2,7 @@ import * as T from 'three';
 import { interior } from './interiors.js';
 import { block, place } from './instruments.js';
 
-import { group, oval, label, friend, coral, mint, honey, cream } from './story-cast.js';
+import { confettiShower, group, oval, label, friend, coral, mint, honey, cream } from './story-cast.js';
 
 export function birthdaySet(root, lab) {
   const { door, shade } = interior(lab.root, lab.num);
@@ -41,18 +41,18 @@ export function birthdaySet(root, lab) {
       oval(party, cream, x - 0.16, y + 0.28, 1.45, 0.077, 0.14, 0.07);
     }
   }
-  const confetti = new T.InstancedMesh(new T.BoxGeometry(0.115, 0.23, 0.04), new T.MeshBasicMaterial(), 56);
-  for (let i = 0; i < confetti.count; i++)
-    confetti.setColorAt(i, new T.Color([mint, coral, honey, cream][i % 4]));
-  party.add(confetti);
-  const chip = new T.Object3D();
+  const confetti = confettiShower(party);
   let mood, start;
   function show(state, text) {
     mood = state;
     start = null;
     note.visible = !!text;
     if (text) write(text);
-    note.position.set(state === 'send' ? -2.8 : 0, state === 'clue' ? 1.5 : 0.04, 3.6);
+    note.position.set(
+      state === 'send' ? -2.8 : state === 'clue' ? -2.82 : 0,
+      state === 'clue' ? -0.13 : 0.04,
+      3.6,
+    );
     party.visible = ['win', 'saved', 'badges', 'wrapped'].includes(state);
     cake.visible = state === 'win';
     bob.smile.rotation.z = state === 'puzzled' ? 0 : Math.PI;
@@ -74,17 +74,7 @@ export function birthdaySet(root, lab) {
       );
     });
     if (!party.visible) return;
-    for (let i = 0; i < confetti.count; i++) {
-      chip.position.set(
-        4.5 * Math.sin(i * 12.32 + time * 0.21),
-        4.6 - ((i * 3.13 + time * 2.35) % 8.65),
-        i % 2 ? 3.5 : 1.55,
-      );
-      chip.rotation.set(i, time + i, i + time * 2);
-      chip.updateMatrix();
-      confetti.setMatrixAt(i, chip.matrix);
-    }
-    confetti.instanceMatrix.needsUpdate = true;
+    confetti.update(time);
   }
   return { show, update, note, root, friends, shade, dispose: () => confetti.dispose() };
 }

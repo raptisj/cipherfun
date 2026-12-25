@@ -153,9 +153,11 @@ Open **Concept Lab** or `#city` to explore Birthday Quay, Fountain Walk and
 Lantern Lane. Four garden paths connect the streets. Tap **Map** to see
 your location and pick a destination. Drag anywhere on the
 street to walk, use WASD or the arrow keys, or tap a storefront or its name to
-walk there automatically. Enter a doorway to start its lesson. **City** returns
-to the street. Completed stories light up their doors and save a checkmark
-on this device. **All lessons** opens the full list at `#concepts`.
+walk there automatically. Inside each doorway, tap the highlighted object
+or use the action button to start. **City** returns to the street.
+Each completed story adds a decoration or character and saves a checkmark
+on this device. After all eight stories, follow **Join the party** to the
+fountain and blow out the candles. **All lessons** opens the full list at `#concepts`.
 
 The eight stops are defined in `src/concepts/district.js`. The walking controls,
 camera and route markers live in `src/concepts/city.js`. Street geometry and

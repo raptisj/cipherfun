@@ -212,7 +212,7 @@ export function messageLab(ctx) {
     }
   }
   stage.onpointerdown = (e) => {
-    if (!lab.tool.visible || busy || drag || !e.isPrimary) return;
+    if (controls.hidden || busy || drag || !e.isPrimary) return;
     const { x, y } = point(e);
     if (view === 0 && y > 1 && Math.abs(x) < 2.7) {
       if (!story.playing) return input.focus();
@@ -390,7 +390,7 @@ export function wheelLab(ctx) {
     refresh();
   };
   stage.onpointerdown = (e) => {
-    if (row.hidden || !lab.tool.visible || drag || !e.isPrimary) return;
+    if (row.hidden || controls.hidden || drag || !e.isPrimary) return;
     const { x, y } = point(e);
     if (Math.hypot(x, y) < 0.7) return;
     stage.setPointerCapture(e.pointerId);
@@ -410,6 +410,7 @@ export function wheelLab(ctx) {
   stage.onpointerup = stage.onpointercancel = (e) => {
     if (e.isPrimary) drag = null;
   };
+  paint(0,5,0);
   set.show('clue', 'FDNH');
   beat(
     0,

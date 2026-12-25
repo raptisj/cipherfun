@@ -325,7 +325,9 @@ export function voteStory(ctx) {
       });
     }
   }
-  set.show('vote', '★   ♥   ◆');
+  row.hidden = true;
+  render(true);
+  set.show('vote');
   beat(
     0,
     'Bob',

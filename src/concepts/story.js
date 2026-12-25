@@ -69,8 +69,8 @@ export function createStage({ world, hud, settings, fromCity, onStoryComplete },
   function point(e) {
     const rect = stage.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) * 10) / rect.width - 5,
-      y: 5 - ((e.clientY - rect.top) * 10) / rect.height,
+      x: (((e.clientX - rect.left) * 10) / rect.width - 5 - tool.position.x) / tool.scale.x,
+      y: (5 - ((e.clientY - rect.top) * 10) / rect.height - tool.position.y) / tool.scale.y,
     };
   }
   const input = el('input');
@@ -119,6 +119,20 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
   const scene = new T.Group();
   root.add(scene);
   const set = build(scene, lab);
+  // The same prop lives on the counter and moves forward for close-up play.
+  // Invitations and presents already have their own models in the opening scene.
+  const counter = lab.num !== 1 && lab.num !== 3;
+  const hotspot = el('button', 'room-prop');
+  hotspot.type = 'button';
+  hotspot.hidden = true;
+  hotspot.setAttribute('aria-label', 'Interact with ' + title);
+  hotspot.classList.toggle('invitation', lab.num === 1);
+  hotspot.classList.toggle('present', lab.num === 3);
+  hotspot.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!actions.inert) actions.querySelector('.primary')?.click();
+  });
+  stage.append(hotspot);
   const heading = header.querySelector('h1');
   const original = heading.textContent;
   const progress = el('div', 'story-progress');
@@ -148,8 +162,13 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     playing = false;
     motion = idle = null;
     scene.visible = false;
-    if (set.shade) set.shade.visible = true;
+    if (set.shade) {
+      set.shade.visible = true;
+      set.shade.material.opacity = 0.42;
+    }
     lab.tool.visible = true;
+    hotspot.hidden = true;
+    lab.tool.position.set(0, 0, 0);
     lab.tool.scale.setScalar(1);
     controls.hidden = false;
     progress.hidden = story.hidden = true;
@@ -168,9 +187,15 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     const target = tool ? lab.tool : scene;
     if (active !== target) transition = elapsed;
     active = target;
+    hotspot.hidden = index !== 0;
     scene.visible = !tool;
+    scene.position.y = 0;
+    if (!tool) {
+      lab.tool.position.set(0, 1.24, -1.7);
+      lab.tool.scale.setScalar(0.273);
+    }
     if (set.shade) set.shade.visible = tool;
-    lab.tool.visible = tool;
+    lab.tool.visible = tool || (counter && index === 0);
     stage.classList.toggle('story-stage', !tool);
     controls.hidden = !tool;
     for (const [i, dot] of Array.from(progress.children).entries()) dot.classList.toggle('lit', i <= index);
@@ -195,6 +220,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     actions.querySelector('.primary')?.focus({ preventScroll: true });
   }
   function animate(seconds, frame, done) {
+    hotspot.hidden = true;
     actions.inert = true;
     idle = null;
     const start = elapsed;
@@ -213,8 +239,17 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     if (!playing) return;
     motion?.();
     if (scene.visible) set.update(reduce ? 0 : elapsed);
-    if (active)
-      active.scale.setScalar(reduce ? 1 : 1 - 0.09 * Math.max(0, 1 - (elapsed - transition) * 4) ** 2);
+    if (active === lab.tool) {
+      const t = reduce ? 1 : Math.min(1, (elapsed - transition) / 0.36);
+      const remaining = (1 - t) ** 3;
+      lab.tool.position.set(0, 1.24 * remaining, -1.7 * remaining);
+      lab.tool.scale.setScalar(1 - 0.727 * remaining);
+      scene.visible = t < 1;
+      scene.position.y = -8 * (1 - remaining);
+      if (set.shade) set.shade.material.opacity = 0.42 * (1 - remaining);
+    } else if (active === scene) {
+      scene.scale.setScalar(reduce ? 1 : 1 - 0.06 * Math.max(0, 1 - (elapsed - transition) * 4) ** 2);
+    }
     if (idle && elapsed - entered > 5) {
       caption.lastChild.textContent = idle;
       idle = null;

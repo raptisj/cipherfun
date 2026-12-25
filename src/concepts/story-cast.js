@@ -88,3 +88,25 @@ export function friend(root, x, name, showName = true) {
   if (showName) label(base, name, 2, 0.56, 0, -0.47, 0.9, '#12253e', '#ffffff')();
   return { base, body, head, hands, feet, smile };
 }
+
+export function confettiShower(party) {
+  const confetti = new T.InstancedMesh(new T.BoxGeometry(0.115, 0.23, 0.04), new T.MeshBasicMaterial(), 56);
+  for (let i = 0; i < confetti.count; i++)
+    confetti.setColorAt(i, new T.Color([mint, coral, honey, cream][i % 4]));
+  party.add(confetti);
+  const chip = new T.Object3D();
+  function update(time) {
+    for (let i = 0; i < confetti.count; i++) {
+      chip.position.set(
+        4.5 * Math.sin(i * 12.32 + time * 0.21),
+        4.6 - ((i * 3.13 + time * 2.35) % 8.65),
+        i % 2 ? 3.5 : 1.55,
+      );
+      chip.rotation.set(i, time + i, i + time * 2);
+      chip.updateMatrix();
+      confetti.setMatrixAt(i, chip.matrix);
+    }
+    confetti.instanceMatrix.needsUpdate = true;
+  }
+  return { mesh: confetti, update, dispose: () => confetti.dispose() };
+}

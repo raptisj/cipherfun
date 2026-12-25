@@ -36,7 +36,13 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
     display(text);
     stage.setAttribute('aria-label', text);
   }
+  let opening = true,
+    begin;
   function prompt(message, choices, ready = false) {
+    if (opening) {
+      begin = () => prompt(message, choices, ready);
+      return;
+    }
     if (story.playing) {
       beat(ready ? 2 : 1, 'Charlie', message, null, null, { tool: true });
       hint.hidden = true;
@@ -62,10 +68,12 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
     game.update?.(lab.reduce ? 0 : age, dt);
   };
   stage.addEventListener('click', (e) => {
-    if (tool.visible) game.tap?.(lab.point(e));
+    if (!controls.hidden) game.tap?.(lab.point(e));
   });
+  game.reset();
+  opening = false;
   set.show('ready');
-  beat(0, 'Alice', request, start, game.reset);
+  beat(0, 'Alice', request, start, begin);
   return story.mission;
 }
 
