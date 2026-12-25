@@ -549,7 +549,7 @@ export const EXPERIENCES = {
             : 'pass ✓ scope payments ✓ device ✓ → open — verification is invisible when you are legitimate.', true);
         }),
         log,
-        note('"Never trust, always verify" is just M06\'s guard — issuer, audience, expiry, scope — applied to EVERY door instead of one gate.'),
+        note('Check the issuer, audience, expiry and scope at every protected door.'),
       );
       return wrap;
     },

@@ -431,16 +431,6 @@ button.action.wrong { border-color: var(--bad); }
   font-size: 0.85rem;
 }
 #concept-list .c-num { color: var(--text-dim); font-family: ui-monospace, Menlo, monospace; min-width: 2em; }
-#concept-list .c-mech { color: var(--text-dim); font-size: 0.75rem; margin-left: auto; text-align: right; }
-#concept-list .c-badge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-#concept-list .c-badge.in-mission { background: #35497a; }
-#concept-list .c-badge.planned { background: #3a3a44; color: var(--text-dim); }
 #concept-list .c-done { color: var(--good); }
 #concept-list a { text-decoration: none; }
 
@@ -484,23 +474,6 @@ button.action.wrong { border-color: var(--bad); }
 .menu-panel button.danger { border-color: var(--bad); color: var(--bad); }
 .menu-panel label { display: flex; gap: 8px; align-items: center; text-align: left; }
 
-#mission-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-#mission-list button { width: 100%; display: flex; justify-content: space-between; gap: 12px; }
-#mission-list .done-mark { color: var(--good); }
-#mission-list .soon { color: var(--text-dim); font-size: 0.8rem; }
-
-/* ---------- Completion overlay ---------- */
-
-#complete-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(5, 8, 14, 0.65);
-}
-#complete-overlay ul { text-align: left; color: var(--text-dim); font-size: 0.9rem; }
-
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 760px) {
@@ -510,7 +483,6 @@ button.action.wrong { border-color: var(--bad); }
   #objectives { display: none; }
   #concept-panel { padding: 16px; }
   #concept-list :is(a, button) { flex-wrap: wrap; }
-  #concept-list .c-mech { flex-basis: 100%; margin-left: calc(2em + 8px); text-align: left; }
   .concept-hud .lab { width: 100%; max-width: 560px; }
 }
 

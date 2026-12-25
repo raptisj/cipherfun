@@ -1,0 +1,182 @@
+#hud.intro #session-controls #play-tools {
+  display: block;
+  color: #81e7d4;
+}
+#hud.concept-hud #session-controls button {
+  min-height: 44px;
+}
+.play-tools {
+  color: var(--text);
+  background: #102039;
+  width: min(94vw, 420px);
+  max-height: 92dvh;
+  border: 1px solid #446080;
+  border-radius: 22px;
+  padding: 14px;
+  margin: auto;
+  overflow-y: auto;
+}
+.play-tools::backdrop {
+  background: #061225bb;
+}
+.play-tools header,
+.play-tools nav,
+.delivery-modes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.play-tools header {
+  justify-content: space-between;
+  font-size: 19px;
+  position: sticky;
+  top: 0;
+  background: #102039;
+}
+.play-tools button,
+.play-tools input,
+#lesson-search {
+  border-radius: 12px;
+  min-height: 44px;
+  background: #1b3555;
+  color: var(--text);
+  padding: 6px 10px;
+  font: 600 14px var(--font);
+  cursor: pointer;
+  border: 1px solid #45637e;
+}
+.play-tools nav {
+  margin: 10px 0 16px;
+}
+.play-tools nav button,
+.delivery-modes button {
+  flex: 1;
+  padding: 4px;
+}
+.play-tools input,
+#lesson-search {
+  width: 100%;
+  margin-bottom: 10px;
+  background: #0b1a2c;
+  cursor: text;
+}
+.play-tools [aria-pressed='true'] {
+  border-color: #81e7d4;
+  color: #81e7d4;
+  background: #123d43;
+}
+.play-tools .primary {
+  background: #ffcb65;
+  color: #17233c;
+  width: 100%;
+}
+.play-tools h3,
+.play-tools p {
+  margin: 5px 0;
+}
+.play-tools p,
+.receipts {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.receipts article {
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #1a3352;
+  overflow-wrap: anywhere;
+}
+.receipts strong {
+  color: #81e7d4;
+}
+#concept-list small {
+  display: block;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+#concept-list a.story-link {
+  white-space: nowrap;
+  min-height: 44px;
+}
+#concept-panel {
+  width: min(94vw, 540px);
+  padding: 16px;
+  max-height: 96dvh;
+  overflow: auto;
+}
+#concept-panel h2 {
+  margin: 0 0 10px;
+}
+#concept-list {
+  max-height: calc(94dvh - 190px);
+}
+#city-summary {
+  margin: 5px 0 22px;
+}
+@media (max-width: 400px) {
+  #hud.intro:has(#play-tools) #session-controls {
+    left: 6px;
+    gap: 3px;
+  }
+  #hud.intro:has(#play-tools) #session-controls button,
+  #hud.intro:has(#play-tools) .instrument-next {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  #hud.intro:has(#play-tools) .instrument-next {
+    right: 6px;
+  }
+  #hud.concept-hud #session-controls button {
+    padding: 4px 8px;
+  }
+}
+#hud > .experiment-view {
+  grid-area: 2 / 1;
+  pointer-events: none;
+}
+.concept-hud #inspector {
+  grid-column: 1;
+  z-index: 1;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #hud.concept-hud {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .concept-hud #topbar {
+    grid-area: 1 / 1;
+    padding: 6px 10px;
+  }
+  .concept-hud #mission-title {
+    font-size: 15px;
+  }
+  .concept-hud #mission-objective {
+    font-size: 13px;
+  }
+  .concept-hud #action-tray {
+    grid-area: 1 / 2 / 4 / 3;
+    align-items: center;
+    padding: 6px;
+  }
+  .concept-hud #session-controls {
+    grid-area: 3 / 1;
+  }
+  .concept-hud #action-tray .lab {
+    max-height: 94dvh;
+    max-width: 100%;
+  }
+  #hud.concept-hud #session-controls button {
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+}
+@media (pointer: coarse) {
+  .concept-hud .lab button.action,
+  .concept-hud .lab select,
+  .concept-hud .lab input:not([type='checkbox'], [type='radio']) {
+    min-height: 44px;
+  }
+  .concept-hud .lab input:not([type='checkbox'], [type='radio']) {
+    font-size: 16px;
+  }
+}

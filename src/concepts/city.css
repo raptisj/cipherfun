@@ -270,3 +270,55 @@
   align-items: center;
   color: #81e7d4;
 }
+.city .finale {
+  width: min(92vw, 400px);
+  max-height: 90dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 18px;
+}
+.city .finale strong {
+  display: block;
+  color: #81e7d4;
+}
+.city .round-count {
+  font-size: 14px;
+  color: #c1d9f3;
+  margin-top: 6px;
+}
+.city .decisions {
+  display: grid;
+  gap: 8px;
+}
+.city .decisions button {
+  width: 100%;
+  min-height: 48px;
+}
+.city .finale h3 {
+  margin: 16px 0;
+}
+.city .finale p:not(:empty) {
+  margin: 14px 0;
+  line-height: 1.4;
+  color: #eef6ff;
+  display: block;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .city .finale {
+    width: min(94vw, 560px);
+    padding: 10px;
+  }
+  .city .finale strong {
+    display: none;
+  }
+  .city .decisions {
+    display: flex;
+  }
+  .city .finale h3 {
+    margin: 8px 0;
+    font-size: 16px;
+  }
+  .city .finale p:not(:empty) {
+    margin: 6px 0;
+  }
+}

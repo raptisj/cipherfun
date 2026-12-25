@@ -3,10 +3,10 @@ const LEGACY_KEY = 'cryptoquest:v1'; // pre-release name; migrated on first load
 
 const DEFAULTS = {
   schemaVersion: 1,
-  completedMissionIds: [],
+  completedFinales: [],
   exploredConceptNums: [],
   finishedStories: [],
-  lastMissionId: null,
+  city: null,
   settings: {
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     highContrast: false,
@@ -28,7 +28,12 @@ function readRaw() {
     }
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (!data || data.schemaVersion !== 1 || !Array.isArray(data.completedMissionIds)) return null;
+    if (!data || data.schemaVersion !== 1) return null;
+    delete data.completedMissionIds;
+    delete data.lastMissionId;
+    for (const key of ['finishedStories', 'completedFinales', 'exploredConceptNums']) {
+      if (!Array.isArray(data[key])) delete data[key];
+    }
     return data;
   } catch {
     return null;

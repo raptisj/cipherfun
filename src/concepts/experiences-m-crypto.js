@@ -723,7 +723,7 @@ export const EXPERIENCES = {
           add(`a FAKE shop cert signed by the real authority: ${await checkAgainstAnchors(evilCert) ? 'TRUSTED ✓ — and wrong' : '✗'}. The CA is the single point of trust: when it falls, everything it ever signed is suspect. (Real-world answer: revoke it, remove the anchor, audit logs.)`, false);
         }),
         log,
-        note('Trust anchors arrive with your device, not with the conversation — the one rule Rook could never beat in M07.'),
+        note('Your device already has trusted roots before the conversation begins.'),
       );
       return wrap;
     },

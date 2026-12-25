@@ -3,10 +3,11 @@ import { buildDistrict } from './district.js';
 import { el, button } from './framework.js';
 import { chapters, numbers } from './chapters.js';
 import { lanes, routeBetween, walkable } from './streets.js';
+import { fountainChallenge } from './fountain.js';
 import './city.css';
 
 const clamp = T.MathUtils.clamp;
-export function cityWalk(world, progress, position, chapter, stops) {
+export function cityWalk(world, progress, position, chapter, stops, save) {
   const { streets } = chapter;
   const nextChapter = chapters[chapter.id + 1];
   const done = progress.finishedStories;
@@ -104,7 +105,14 @@ export function cityWalk(world, progress, position, chapter, stops) {
     });
     travel.append(
       el('span', null, area.icon + '  ' + area.name),
-      el('small', null, finished + ' / ' + ids.length + (finished === ids.length ? ' ✓' : '')),
+      el(
+        'small',
+        null,
+        finished +
+          ' / ' +
+          ids.length +
+          (progress.completedFinales.includes(area.start) ? ' ★' : finished === ids.length ? ' ✓' : ''),
+      ),
     );
     if (chapter === area) travel.setAttribute('aria-current', 'location');
     destinations.append(travel);
@@ -125,6 +133,16 @@ export function cityWalk(world, progress, position, chapter, stops) {
   const dock = el('div', 'city-dock');
   let atParty = false,
     celebrated = false;
+  const won = () => progress.completedFinales.includes(chapter.start);
+  const challenge = fountainChallenge(app, chapter, () => {
+    if (!won()) {
+      progress.completedFinales.push(chapter.start);
+      destinations.querySelector('[aria-current] small').textContent = count + ' / ' + stops.length + ' ★';
+      save();
+    }
+    celebrated = true;
+    district.rewards.celebrate();
+  });
   const hint = el('p', null, 'Tap a shop or drag to walk');
   hint.setAttribute('role', 'status');
   const go = button('', () => {
@@ -181,8 +199,13 @@ export function cityWalk(world, progress, position, chapter, stops) {
   }
   function celebrate() {
     if (!atParty || celebrated) return;
-    celebrated = true;
-    district.rewards.celebrate();
+    release();
+    keys.clear();
+    target = null;
+    if (won()) {
+      celebrated = true;
+      district.rewards.celebrate();
+    } else challenge.open();
   }
   function walkToParty() {
     if (entering) return;
@@ -245,7 +268,8 @@ export function cityWalk(world, progress, position, chapter, stops) {
     release();
   });
   listen(window, 'keydown', (e) => {
-    if (map.open || atlas.open || e.ctrlKey || e.altKey || e.metaKey || entering) return;
+    if (map.open || atlas.open || challenge.dialog.open || e.ctrlKey || e.altKey || e.metaKey || entering)
+      return;
     const key = e.key.toLowerCase();
     if (['arrowleft', 'arrowup', 'arrowright', 'arrowdown', 'a', 'w', 's', 'd'].includes(key)) {
       keys.add(key);
@@ -316,6 +340,7 @@ export function cityWalk(world, progress, position, chapter, stops) {
       pos.x += (entering.x - pos.x) * Math.min(1, dt * 12);
       travel.set(0, -stride);
     }
+    if (!entering) position.copy(pos);
     const moving = travel.length() > 0.001;
     if (moving) {
       player.base.rotation.y = Math.atan2(travel.x, travel.y);
@@ -389,7 +414,9 @@ export function cityWalk(world, progress, position, chapter, stops) {
           ? nextChapter
             ? 'Next · ' + nextChapter.name
             : 'View progress'
-          : chapter.action
+          : won()
+            ? chapter.action
+            : 'Final challenge'
         : nearest
           ? 'Enter ' + nearest.name
           : nextStop
@@ -446,6 +473,7 @@ export function cityWalk(world, progress, position, chapter, stops) {
   }
   update(0);
   return {
+    street: true,
     update,
     dispose() {
       abort.abort();

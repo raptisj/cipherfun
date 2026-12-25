@@ -47,19 +47,51 @@ export function needsSubtle(wrap) {
   return true;
 }
 
+// Center the orbit camera in the space left by the controls. Keep the
+// projection on the full canvas so ray picking still uses screen coordinates.
+function frameExperiment(world, objects) {
+  const viewport = el('div', 'experiment-view');
+  document.getElementById('hud').append(viewport);
+  const { camera } = world;
+  const span = Math.max(15, ...objects.map((obj) => 2 * Math.abs(obj.position.x) + 6));
+  function fit() {
+    const rect = viewport.getBoundingClientRect();
+    const { clientWidth: w, clientHeight: h } = world.renderer.domElement;
+    if (!rect.width || !rect.height || !w || !h) return;
+    const height = 2 * 25 * Math.tan((camera.fov * Math.PI) / 360);
+    camera.zoom = Math.min(1, (height * rect.width) / (span * h), (height * rect.height) / (9 * h));
+    camera.setViewOffset(w, h, (w - rect.width) / 2 - rect.left, (h - rect.height) / 2 - rect.top, w, h);
+  }
+  const observer = new ResizeObserver(fit);
+  observer.observe(viewport);
+  observer.observe(world.renderer.domElement);
+  fit();
+  return () => {
+    observer.disconnect();
+    viewport.remove();
+    camera.zoom = 1;
+    camera.clearViewOffset();
+  };
+}
+
 export function makeExperience({ num, title, objective, realWorld, buildScene, buildPanel }) {
   return function create(ctx) {
     const { world, hud, engine, mover } = ctx;
     engine.clock.playing = true; // decorative movement runs; Restart = reset
     const root = world.root;
     root.add(assets.ground(30, 18));
-    for (const [x, z] of [[-12, 5], [11, -5], [12, 5]]) {
+    for (const [x, z] of [
+      [-12, 5],
+      [11, -5],
+      [12, 5],
+    ]) {
       const t = assets.tree();
       t.position.set(x, 0, z);
       root.add(t);
     }
 
     const api = { root, hud, engine, mover, world, timeline: ctx.timeline, onUpdate: null };
+    const start = root.children.length;
     const props = buildScene(api) ?? {};
     const plaque = props.mainProp ?? root;
     plaque.userData.inspect = () => ({
@@ -75,10 +107,12 @@ export function makeExperience({ num, title, objective, realWorld, buildScene, b
     hud.setObjectives([]);
     hud.setActions([{ element: buildPanel(api, props) }]);
 
+    const unframe = frameExperiment(world, root.children.slice(start));
     return {
       meta: { id: `c${num}`, title },
       update: () => api.onUpdate?.(),
       dispose() {
+        unframe();
         mover.clear();
         hud.clearConcept();
         hud.clearActions();

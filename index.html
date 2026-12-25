@@ -14,7 +14,7 @@
         <header id="topbar">
           <div id="mission-title" tabindex="-1"></div>
           <div id="mission-objective"></div>
-          <ul id="objectives" aria-label="Mission progress"></ul>
+          <ul id="objectives" aria-label="Story progress"></ul>
           <button id="concept-description-open" type="button" aria-label="Read full description" aria-haspopup="dialog" aria-controls="concept-description" hidden></button>
         </header>
 
@@ -45,7 +45,7 @@
         </div>
 
         <div id="session-controls" role="group" aria-label="Session controls">
-          <button id="btn-restart" aria-label="Restart mission">Restart</button>
+          <button id="btn-restart" aria-label="Restart">Restart</button>
           <button id="btn-menu" aria-label="Back to menu">Menu</button>
         </div>
 
@@ -55,27 +55,17 @@
       <div id="start-screen">
         <div class="menu-panel">
           <h1>CipherFun</h1>
-          <p class="tagline">Welcome to Cipher City — where secrets travel by courier.</p>
+          <p id="city-summary" class="tagline"></p>
           <nav id="main-menu">
             <button id="btn-play-game" class="primary">Play</button>
-            <button id="btn-continue" hidden>Continue</button>
-            <button id="btn-missions">Mission Select</button>
-            <button id="btn-concepts">Concept Lab</button>
-            <button id="btn-sandbox">Sandbox</button>
             <button id="btn-settings">Settings</button>
           </nav>
         </div>
-        <div class="menu-panel" id="mission-list-panel" hidden>
-          <h2>Missions</h2>
-          <ul id="mission-list"></ul>
-          <button id="btn-missions-back">Back</button>
-        </div>
         <div class="menu-panel" id="concept-panel" hidden>
-          <h2>Concept Lab</h2>
-          <p class="tagline">An interactive 3D encyclopedia — every concept, directly accessible.</p>
-          <button id="btn-city" class="primary">Walk around Cipher City</button>
+          <h2>All lessons</h2>
+          <input type="search" id="lesson-search" aria-label="Find a lesson" placeholder="Search lessons or neighborhoods" />
           <ul id="concept-list"></ul>
-          <button id="btn-concepts-back">Back</button>
+          <button id="btn-city" class="primary">Back to city</button>
         </div>
         <div class="menu-panel" id="settings-panel" hidden>
           <h2>Settings</h2>

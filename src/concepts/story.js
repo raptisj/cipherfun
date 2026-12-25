@@ -2,7 +2,12 @@ import * as T from 'three';
 import { button, el } from './framework.js';
 import './intro.css';
 
-export function createStage({ world, hud, settings, fromCity, onStoryComplete }, num, title, explanation) {
+export function createStage(
+  { world, hud, settings, fromCity, onStoryComplete, onFreePlay },
+  num,
+  title,
+  explanation,
+) {
   hud.setMission(`Concept #${num} — ${title}`, '');
   hud.setObjectives([]);
   hud.say(null);
@@ -84,6 +89,7 @@ export function createStage({ world, hud, settings, fromCity, onStoryComplete },
   return {
     fromCity,
     onStoryComplete,
+    onFreePlay,
     num,
     root: world.root,
     tool,
@@ -99,10 +105,6 @@ export function createStage({ world, hud, settings, fromCity, onStoryComplete },
       meta: { id: 'c' + num, title },
       dispose() {
         observer.disconnect();
-        if (fromCity) {
-          menu.textContent = 'Menu';
-          menu.setAttribute('aria-label', 'Back to menu');
-        }
         dialog.close();
         world.setLabCamera(null);
         overlay.classList.remove('intro');
@@ -177,7 +179,9 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     next.hidden = false;
     next.textContent = lab.fromCity ? 'Back to city' : 'Next →';
     next.onclick = onNext;
+    if (lab.fromCity && lab.num <= 8) document.getElementById('btn-menu').hidden = true;
     onExplore();
+    if (lab.num <= 8) lab.onFreePlay?.();
   }
   function beat(index, speaker, message, label, action, { tool = false, hint, complete = false } = {}) {
     if (!playing) return;
@@ -273,6 +277,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     },
     mission: {
       ...mission,
+      explore,
       fromCity: lab.fromCity,
       update,
       dispose() {

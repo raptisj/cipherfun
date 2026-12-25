@@ -1,11 +1,11 @@
 // Performance validation: frame rate sampling + GPU-resource leak detection
-// across repeated mission/concept/sandbox transitions.
+// across repeated city/story/Free play transitions.
 // Usage: node scripts/perf.mjs (dev server must be running on :5173)
 import { chromium } from 'playwright-core';
 import os from 'node:os';
 import path from 'node:path';
 
-const exe = path.join(
+const exe = process.env.CHROMIUM_PATH || path.join(
   os.homedir(),
   'Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-mac-arm64/../chrome-headless-shell-mac-arm64/chrome-headless-shell',
 );
@@ -28,59 +28,28 @@ const measureFps = (ms = 2000) => page.evaluate((duration) => new Promise((resol
 }), ms);
 
 const renderInfo = () => page.evaluate(() => window.cipherfunDebug.renderInfo());
-const menu = async () => {
-  await page.click('#btn-menu');
-  await page.waitForSelector('#start-screen:not([hidden])');
+const visit = async (hash, selector) => {
+  await page.goto('http://localhost:5173/' + hash);
+  await page.locator(selector).waitFor();
 };
-
-await page.goto('http://localhost:5173/');
-await page.getByRole('button', { name: 'Play' }).waitFor();
-
-// --- FPS on a busy mission scene (M02 has the largest robot fleet) ---
-await page.getByRole('button', { name: 'Mission Select' }).click();
-await page.getByRole('button', { name: 'M02 — The Impossible Vault' }).click();
-await page.getByRole('button', { name: 'Release Robo-Spy' }).waitFor();
-const fpsMission = await measureFps();
-await menu();
-
-// --- FPS in the sandbox ---
-await page.getByRole('button', { name: 'Sandbox' }).click();
-await page.getByRole('button', { name: 'Send the message' }).waitFor();
-const fpsSandbox = await measureFps();
-
-// --- Low-quality toggle actually reduces work ---
-await menu();
-await page.getByRole('button', { name: 'Settings' }).click();
+await visit('#city', '.city-field');
+const fpsCity = await measureFps();
+await visit('#free/8', '#play-tools');
+const fpsFree = await measureFps();
+await visit('', '#btn-settings');
+await page.click('#btn-settings');
 await page.locator('#opt-low-quality').check();
-await page.getByRole('button', { name: 'Back' }).click();
-await page.getByRole('button', { name: 'Sandbox' }).click();
-await page.getByRole('button', { name: 'Send the message' }).waitFor();
+await visit('#free/8', '#play-tools');
 const fpsLow = await measureFps();
-await menu();
-await page.getByRole('button', { name: 'Settings' }).click();
+await visit('', '#btn-settings');
+await page.click('#btn-settings');
 await page.locator('#opt-low-quality').uncheck();
-await page.getByRole('button', { name: 'Back' }).click();
-
-// --- Resource growth across repeated transitions ---
 const cycle = async () => {
-  await page.getByRole('button', { name: 'Mission Select' }).click();
-  await page.getByRole('button', { name: 'M01 — The Secret Message' }).click();
-  await page.getByRole('button', { name: 'Send the letter as-is' }).waitFor();
-  await menu();
-  await page.getByRole('button', { name: 'Mission Select' }).click();
-  await page.getByRole('button', { name: 'M08 — Security Laboratory' }).click();
-  await page.getByRole('button', { name: 'Open the laboratory' }).waitFor();
-  await menu();
-  await page.getByRole('button', { name: 'Concept Lab' }).click();
-  await page.getByRole('button', { name: 'All lessons' }).click();
-  await page.locator('#concept-list a', { hasText: 'Merkle trees' }).click();
-  await page.locator('#action-tray .model-panel').waitFor();
-  await page.click('#btn-menu');
-  await page.waitForSelector('#concept-panel:not([hidden])');
-  await page.locator('#btn-concepts-back').click();
-  await page.getByRole('button', { name: 'Sandbox' }).click();
-  await page.getByRole('button', { name: 'Send the message' }).waitFor();
-  await menu();
+  await visit('#city', '.city-field');
+  await visit('#city/9', '.room-prop');
+  await visit('#free/21', '.concept-hud');
+  await visit('#district/70', '.city-field');
+  await visit('#free/8', '.instrument-stage');
 };
 
 await cycle(); // warm-up populates shared caches
@@ -93,9 +62,9 @@ for (let i = 0; i < 4; i++) {
 const last = samples[samples.length - 1];
 
 console.log('--- Performance validation (headless SwiftShader — real GPUs are faster) ---');
-console.log(`FPS mission (M02):   ${fpsMission.toFixed(1)}`);
-console.log(`FPS sandbox:         ${fpsSandbox.toFixed(1)}`);
-console.log(`FPS sandbox low-q:   ${fpsLow.toFixed(1)}`);
+console.log(`FPS city:   ${fpsCity.toFixed(1)}`);
+console.log(`FPS Free play:         ${fpsFree.toFixed(1)}`);
+console.log(`FPS Free play low-q:   ${fpsLow.toFixed(1)}`);
 console.log(`resources after warm-up:  ${JSON.stringify(baseline)}`);
 samples.forEach((s, i) => console.log(`resources after cycle ${i + 2}:  ${JSON.stringify(s)}`));
 
@@ -107,7 +76,7 @@ for (const key of ['geometries', 'textures']) {
     failed = true;
   }
 }
-if (fpsMission < 15 || fpsSandbox < 15) {
+if (fpsCity < 15 || fpsFree < 15) {
   console.error('FPS below the headless sanity floor (15) — investigate before blaming SwiftShader');
   failed = true;
 }

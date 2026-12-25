@@ -461,7 +461,7 @@ export const EXPERIENCES = {
             : 'FORGERY REJECTED — without the shared secret, tags are unguessable.';
         }),
         verdict,
-        note('Limit: Alice AND Bob can both make valid tags, so Bob cannot prove to a judge that Alice wrote it. For third-party proof you need a SIGNATURE (one private key — see M07).'),
+        note('Limit: Alice AND Bob can both make valid tags, so Bob cannot prove to a judge that Alice wrote it. For third-party proof you need a SIGNATURE (one private key — see lesson 48).'),
       );
       return wrap;
     },

@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadProgress, saveProgress, resetProgress } from '../src/storage.js';
+import { chapters } from '../src/concepts/chapters.js';
+import { finales } from '../src/concepts/finales.js';
+
+test('Existing story and settings data survive the move to one city', (t) => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const data = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key) => data.get(key),
+      setItem: (key, value) => data.set(key, value),
+      removeItem: (key) => data.delete(key),
+    },
+  });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  });
+  saveProgress({
+    schemaVersion: 1,
+    completedMissionIds: ['m01'],
+    lastMissionId: 'm02',
+    finishedStories: [1, 9],
+    settings: { lowQuality: true },
+  });
+  const progress = loadProgress();
+  assert.deepEqual(progress.finishedStories, [1, 9]);
+  assert.equal(progress.settings.lowQuality, true);
+  assert.equal(progress.lastMissionId, undefined);
+  assert.deepEqual(progress.completedFinales, []);
+  progress.completedFinales.push(9);
+  progress.city = { start: 9, x: 0, z: -18 };
+  saveProgress(progress);
+  assert.deepEqual(loadProgress(), progress);
+  resetProgress();
+  assert.equal(loadProgress().city, null);
+  assert.deepEqual(loadProgress().completedFinales, []);
+});
+test('Each neighborhood has three distinct finale decisions with feedback', () => {
+  assert.deepEqual(
+    Object.keys(finales).map(Number),
+    chapters.map((c) => c.start),
+  );
+  for (const rounds of Object.values(finales)) {
+    assert.equal(new Set(rounds.map((r) => r[0])).size, 3);
+    for (const [prompt, correct, other, hint] of rounds) {
+      assert.ok(prompt && correct && other && hint);
+      assert.notEqual(correct, other);
+    }
+  }
+});
