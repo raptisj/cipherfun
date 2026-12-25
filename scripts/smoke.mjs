@@ -361,7 +361,7 @@ for (const [index, actions] of [
   ['Start the hunt', 'Run robot', 'Take star'],
   ['Try the printer', '+ Slot', '+ Slot', 'Print tickets'],
   ['Taste test', 'Draw cherry', 'Draw mix', 'Mix', 'Pack sweets'],
-  ['Test lights', 'Use 42 again', 'Pick random colors', 'Start show'],
+  ['Test lights', 'Replay with 42', 'Pick random colors', 'Start show'],
 ].entries()) {
   await page.goto('http://localhost:5173/#city/' + (index + 5));
   for (const name of actions) {
@@ -375,7 +375,7 @@ for (const [index, actions] of [
 await page.locator('.street-plan button').nth(7).click();
 await page.waitForURL('**/#city/8');
 await clickAction('Free play');
-await clickAction('Use 42 again');
+await page.getByLabel('Practice seed').waitFor();
 const lightRows = () => page.locator('.instrument-stage').getAttribute('aria-label');
 const originalLights = await lightRows();
 await clickAction('Increase seed');
