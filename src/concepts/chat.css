@@ -41,7 +41,7 @@
 .resident-chat {
   margin: auto auto max(16px, env(safe-area-inset-bottom));
   width: min(94vw, 420px);
-  max-height: 88dvh;
+  max-height: 54dvh;
   overflow: auto;
   touch-action: pan-y;
   padding: 18px;
@@ -52,7 +52,7 @@
   box-shadow: 0 12px 32px #05152b80;
 }
 .resident-chat::backdrop {
-  background: #06122566;
+  background: #06122524;
 }
 .resident-chat header,
 .resident-chat div {
@@ -85,16 +85,15 @@
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .resident-chat {
-    width: min(92vw, 540px);
+    width: min(51vw, 420px);
+    max-height: 92dvh;
+    margin: auto 12px auto auto;
     padding: 12px;
   }
   .resident-chat p {
     margin: 6px 0 10px;
   }
 }
-.resident-chat.above {
-  margin: max(16px, env(safe-area-inset-top)) auto auto;
-}
-.city:has(.resident-chat[open]) .talk-bubble span {
+.city:has(.resident-chat[open]) :is(.talk-bubble, .city-marker, .city-top, .city-dock) {
   visibility: hidden;
 }

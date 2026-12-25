@@ -55,3 +55,17 @@ export function routeBetween(start, end) {
   }
   return [];
 }
+
+// Reserve standing room on the side Alice is approaching from. The patrols
+// run near the south curb, while the fountain hosts stand on the north side.
+export function conversationRoute(start, resident) {
+  const side = start.x < resident.x ? -1 : 1;
+  for (const sign of [side, -side]) {
+    const x = resident.x + sign * 2.1;
+    for (const dz of [-0.45, 0.45]) {
+      const z = resident.z + dz;
+      if (walkable(x, z)) return routeBetween(start, { x, z });
+    }
+  }
+  return [];
+}

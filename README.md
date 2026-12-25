@@ -14,7 +14,9 @@ street. Explore 75 stories across ten neighborhoods. Every location is
 available through **World**. Completing the local stories opens a three-part
 final challenge at the fountain. Earn a star, celebrate and travel onward.
 
-Tap a passerby or their speech bubble to chat. Charlie shares stories
+Tap a passerby or their speech bubble. Alice walks over and the two turn
+to face each other before chatting. Choose **Stop walking** to cancel.
+Charlie shares stories
 from cryptography history and Bob explains everyday uses. Choose **Another
 fact** to keep chatting or **Keep walking** to return to the street.
 

@@ -4,7 +4,7 @@ import * as T from 'three';
 import { buildDistrict } from './district.js';
 import { el, button } from './framework.js';
 import { chapters, numbers } from './chapters.js';
-import { lanes, routeBetween, walkable } from './streets.js';
+import { conversationRoute, lanes, routeBetween, walkable } from './streets.js';
 import { fountainChallenge } from './fountain.js';
 import './city.css';
 
@@ -186,11 +186,14 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
   const storefronts = stops.map(
     (s) => new T.Box3(new T.Vector3(s.x - 3.18, 0, s.z - 6.8), new T.Vector3(s.x + 3.18, 4.4, s.z - 2.28)),
   );
-  const chat = residentChat(app, field, residents, progress, save, () => {
+  const patrolTime = residents.map(() => 0);
+  const chat = residentChat(app, field, residents, progress, save, (person) => {
+    if (entering || chat.dialog.open) return;
     keys.clear();
     release();
-    target = null;
+    target = { person, path: conversationRoute(pos, person.base.position) };
     welcome = false;
+    field.focus({ preventScroll: true });
   });
   function fit() {
     const aspect = innerWidth / innerHeight;
@@ -200,7 +203,46 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     camera.left = (-h * aspect) / 2;
     camera.right = -camera.left;
     camera.updateProjectionMatrix();
+    if (chat.dialog.open) frameConversation();
   }
+  // Keep the pair visible above the dialogue, or beside it on short screens.
+  function frameConversation() {
+    const other = chat.speaker.base.position;
+    const rect = chat.dialog.getBoundingClientRect();
+    const beside = rect.left > innerWidth - rect.right + 1;
+    const w = beside ? rect.left : innerWidth;
+    const h = beside ? innerHeight : rect.top;
+    camera.zoom = (Math.min(w / 6, h / 4) * 2 * camera.top) / innerHeight;
+    focus.copy(pos).lerp(other, 0.5);
+    focus.y = 1;
+    // Look across the line between the two friends. On the south curb,
+    // shoot from the street side to keep trees and railings out of view.
+    const side = Math.sign(pos.x - other.x) * (nextStop ? -1 : 1);
+    camera.position.set(focus.x - side * 10 * (pos.z - other.z), 12, focus.z + side * 10 * (pos.x - other.x));
+    // Clip the roofs across the street before they can cover the speakers.
+    camera.near = camera.position.distanceTo(focus) - 5;
+    camera.setViewOffset(
+      innerWidth,
+      innerHeight,
+      (innerWidth - w) / 2,
+      (innerHeight - h) / 2,
+      innerWidth,
+      innerHeight,
+    );
+    camera.lookAt(focus);
+    camera.updateMatrixWorld();
+  }
+  const chatSize = new ResizeObserver(() => {
+    if (chat.dialog.open) frameConversation();
+  });
+  chatSize.observe(chat.dialog);
+  listen(chat.dialog, 'close', () => {
+    camera.near = 0.1;
+    camera.clearViewOffset();
+    camera.zoom = 1;
+    fit();
+    update(0);
+  });
   fit();
   listen(window, 'resize', fit);
   function walkTo(stop) {
@@ -311,6 +353,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
   const travel = new T.Vector2();
   function update(dt) {
     if (chat.dialog.open) return;
+    let arrived;
     clock += dt;
     const stride = dt * 5.6;
     if (!target?.path.length) target = null;
@@ -345,6 +388,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
           pos.z = next.z;
           target.path.shift();
           if (!target.path.length) {
+            arrived = target.person;
             entering = target.stop;
             target = null;
           }
@@ -367,7 +411,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
       travel.set(0, -stride);
     }
     if (!entering) position.copy(pos);
-    const moving = travel.length() > 0.001;
+    const moving = !arrived && travel.length() > 0.001;
     if (moving) {
       player.base.rotation.y = Math.atan2(travel.x, travel.y);
       phase += travel.length() * 3;
@@ -385,7 +429,16 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     boat.position.x = reduced ? 0 : ((clock * 1.6 + 7) % 44) - 22;
     boat.rotation.z = reduced ? 0 : Math.sin(clock * 2) * 0.054;
     residents.forEach(({ base, body, hands, feet, head }, i) => {
-      const time = reduced ? 0 : clock;
+      if (residents[i] === (arrived ?? target?.person)) {
+        // Freeze this patrol's phase so walking resumes here even after a long detour.
+        base.rotation.y = Math.atan2(pos.x - base.position.x, pos.z - base.position.z);
+        head.rotation.z = body.position.y = 0;
+        feet[0].position.z = feet[1].position.z = 0.06;
+        hands[0].rotation.z = -0.4;
+        hands[1].rotation.z = 0.4;
+        return;
+      }
+      const time = reduced ? 0 : (patrolTime[i] += dt);
       const t = time * 0.36 + i * 2.7;
       const close = base.position.distanceTo(pos) < 3;
       if (!nextStop) {
@@ -433,6 +486,12 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     suggested = target?.party ? null : (target?.stop ?? nearest ?? nextStop);
     atParty = !nextStop && Math.hypot(pos.x, pos.z - streets[1].z - 1) < 2;
     if (atParty && !moving) player.base.rotation.y = Math.PI;
+    if (arrived && pos.distanceTo(arrived.base.position) <= 2.2) {
+      player.base.rotation.y = arrived.base.rotation.y + Math.PI;
+      chat.talk(arrived);
+      frameConversation();
+      return;
+    }
     const action = target
       ? 'Stop walking'
       : atParty
@@ -452,23 +511,25 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
               : 'Join the party';
     if (go.textContent !== action) go.textContent = action;
 
-    const text = target?.stop
-      ? 'Walking to ' + target.stop.name
-      : target?.party
-        ? 'Meet at the fountain'
-        : nearest
-          ? nearest.lesson + ' · ' + nearest.task
-          : atParty
-            ? celebrated
-              ? chapter.win
-              : chapter.id
-                ? chapter.name + ' complete!'
-                : 'Make a wish with Bob!'
-            : !nextStop
-              ? 'All stops complete! Meet at the fountain.'
-              : welcome
-                ? chapter.goal
-                : 'Drag to walk · Tap a speech bubble to chat';
+    const text = target?.person
+      ? 'Walking to ' + target.person.name
+      : target?.stop
+        ? 'Walking to ' + target.stop.name
+        : target?.party
+          ? 'Meet at the fountain'
+          : nearest
+            ? nearest.lesson + ' · ' + nearest.task
+            : atParty
+              ? celebrated
+                ? chapter.win
+                : chapter.id
+                  ? chapter.name + ' complete!'
+                  : 'Make a wish with Bob!'
+              : !nextStop
+                ? 'All stops complete! Meet at the fountain.'
+                : welcome
+                  ? chapter.goal
+                  : 'Drag to walk · Tap a speech bubble to chat';
     if (hint.textContent !== text) hint.textContent = text;
     const edge = Math.max(0, 22 - camera.right * 0.5);
     focus.x = clamp(pos.x, -edge, edge);
@@ -495,7 +556,10 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
               : '⌄';
     if (marker.textContent !== arrow) marker.textContent = arrow;
     marker.hidden =
-      !!entering || atParty || (!!nearest && nearest === suggested && Math.abs(pos.x - nearest.x) < 1.1);
+      !!target?.person ||
+      !!entering ||
+      atParty ||
+      (!!nearest && nearest === suggested && Math.abs(pos.x - nearest.x) < 1.1);
     if (clock > 7) welcome = false;
   }
   update(0);
@@ -503,6 +567,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     street: true,
     update,
     dispose() {
+      chatSize.disconnect();
       abort.abort();
       app.remove();
       world.scene.background = background;

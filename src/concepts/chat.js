@@ -3,7 +3,7 @@ import { button, el } from './framework.js';
 import { nextFact } from './facts.js';
 import './chat.css';
 
-export function residentChat(app, field, residents, progress, save, pause) {
+export function residentChat(app, field, residents, progress, save, approach) {
   const dialog = el('dialog', 'resident-chat');
   const name = el('strong');
   const topic = el('span');
@@ -25,21 +25,17 @@ export function residentChat(app, field, residents, progress, save, pause) {
   }
   function talk(person) {
     if (dialog.open) return;
-    pause();
     speaker = person;
-    person.base.rotation.y = 0;
     name.textContent = person.name;
     topic.textContent = person.topic === 'history' ? 'Crypto history' : 'Everyday crypto';
     dialog.setAttribute('aria-label', 'Talking to ' + person.name);
     dialog.classList.toggle('history', person.topic === 'history');
-    const rect = bubbles[residents.indexOf(person)].getBoundingClientRect();
-    dialog.classList.toggle('above', rect.top + rect.height / 2 > innerHeight / 2);
     tell();
     dialog.showModal();
   }
   dialog.addEventListener('close', () => field.focus({ preventScroll: true }));
   const bubbles = residents.map((person) => {
-    const bubble = button('', () => talk(person));
+    const bubble = button('', () => approach(person));
     bubble.className = 'talk-bubble';
     bubble.setAttribute('aria-label', 'Talk to ' + person.name);
     bubble.append(el('span', null, '•••'));
@@ -62,5 +58,12 @@ export function residentChat(app, field, residents, progress, save, pause) {
       bubble.style.height = Math.round(bottom - head + 41) + 'px';
     }
   }
-  return { dialog, place };
+  return {
+    dialog,
+    place,
+    talk,
+    get speaker() {
+      return speaker;
+    },
+  };
 }
