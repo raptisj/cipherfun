@@ -464,6 +464,19 @@ await page.goto('http://localhost:5173/#city');
 await clickAction('Join the party');
 await page.getByRole('button', { name: 'Blow out candles' }).click({ timeout: 90000 });
 await page.getByText('Happy birthday, Bob! You made it happen.', { exact: true }).waitFor();
+await clickAction('Next · Secret Harbor');
+await page.waitForURL('**/#district/9');
+await clickAction('Visit Cargo Dock');
+await page.waitForURL('**/#city/9');
+await clickAction('Sort');
+await clickAction('Encrypt');
+await page.locator('.workshop-status', { hasText: 'Flag image' }).waitFor();
+await clickAction('Encode');
+await clickAction('Back to city');
+await page.waitForURL('**/#district/9');
+await clickAction('World');
+await page.locator('.atlas button', { hasText: 'Future City' }).click();
+await page.waitForURL('**/#district/70');
 await clickAction('All lessons');
 
 // #21 Hash functions: avalanche microscope

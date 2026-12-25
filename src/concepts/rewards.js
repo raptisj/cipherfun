@@ -1,3 +1,4 @@
+import { souvenir } from './souvenirs.js';
 import { confettiShower, group, oval, label, cream, honey, mint, coral } from './story-cast.js';
 import { block } from './instruments.js';
 import { streets } from './streets.js';
@@ -7,9 +8,9 @@ const palette = [coral, honey, mint, 0xb08aff];
 
 // Completed stories add props to the existing district batches. Only moving
 // pieces get their own meshes. A single time of zero also frames reduced motion.
-export function decorate(root, stops, done, box, ball) {
+export function decorate(root, stops, done, box, ball, chapter) {
   const motions = [];
-  let shower, flames;
+  let shower, flames, launch, writeWin;
   for (const { num, x, z } of stops) {
     if (!done.includes(num)) continue;
     if (num === 1) {
@@ -113,29 +114,45 @@ export function decorate(root, stops, done, box, ball) {
     motions.push((t) => {
       if (shower.mesh.visible) shower.update(t);
     });
-    box(0xe1456d, 0, 0.63, z, 4.6, 1.2, 1.45);
-    box(cream, 0, 1.24, z, 4.8, 0.14, 1.6);
-    for (let i = 0; i < 2; i++) {
-      ball(coral, 0, 1.58 + i * 0.5, z, 1.06 - i * 0.32, 0.38, 0.84 - i * 0.18);
-      ball(cream, 0, 1.78 + i * 0.5, z, 1.05 - i * 0.32, 0.21, 0.79 - i * 0.18);
-    }
-    for (const i of [-1, 0, 1]) {
-      box(mint, i * 0.36, 2.62, z, 0.106, 0.54, 0.106);
-      oval(flames, honey, i * 0.36, 3, 0, 0.1, 0.19, 0.1);
-    }
-    for (const s of [-1, 1])
-      for (let i = 0; i < 3; i++) {
-        const x = s * (2.68 + i * 0.57),
-          y = 3.1 + (i % 2) * 0.94;
-        box(cream, x, y / 2, z, 0.04, y, 0.04);
-        ball(palette[i + (s === 1 ? 1 : 0)], x, y, z, 0.51, 0.73, 0.49);
-        ball(cream, x - 0.16, y + 0.34, z + 0.38, 0.08, 0.14, 0.08);
+    if (chapter.id) {
+      const trophy = souvenir(root, chapter, 0, 3, z);
+      trophy.scale.setScalar(1.35);
+      writeWin = label(root, chapter.name, 5.65, 1.14, 0, 1.39, z + 0.5, '#182c49', '#fff1ad');
+      writeWin();
+      motions.push((t) => {
+        trophy.position.y = 3 + 0.18 * Math.sin(t * 3);
+        if (shower.mesh.visible && chapter.start === 70 && t) {
+          launch ??= t;
+          trophy.position.y += Math.min(14, (t - launch) ** 2 * 2);
+        }
+        trophy.rotation.y = 0.35 * Math.sin(t * 2);
+      });
+    } else {
+      box(0xe1456d, 0, 0.63, z, 4.6, 1.2, 1.45);
+      box(cream, 0, 1.24, z, 4.8, 0.14, 1.6);
+      for (let i = 0; i < 2; i++) {
+        ball(coral, 0, 1.58 + i * 0.5, z, 1.06 - i * 0.32, 0.38, 0.84 - i * 0.18);
+        ball(cream, 0, 1.78 + i * 0.5, z, 1.05 - i * 0.32, 0.21, 0.79 - i * 0.18);
       }
-    label(root, 'Happy birthday, Bob!', 5.65, 1.14, 0, 4.08, z, '#642556', '#ffefae')();
+      for (const i of [-1, 0, 1]) {
+        box(mint, i * 0.36, 2.62, z, 0.106, 0.54, 0.106);
+        oval(flames, honey, i * 0.36, 3, 0, 0.1, 0.19, 0.1);
+      }
+      for (const s of [-1, 1])
+        for (let i = 0; i < 3; i++) {
+          const x = s * (2.68 + i * 0.57),
+            y = 3.1 + (i % 2) * 0.94;
+          box(cream, x, y / 2, z, 0.04, y, 0.04);
+          ball(palette[i + (s === 1 ? 1 : 0)], x, y, z, 0.51, 0.73, 0.49);
+          ball(cream, x - 0.16, y + 0.34, z + 0.38, 0.08, 0.14, 0.08);
+        }
+      label(root, 'Happy birthday, Bob!', 5.65, 1.14, 0, 4.08, z, '#642556', '#ffefae')();
+    }
   }
   return {
     animate: (time) => motions.forEach((move) => move(time)),
     celebrate() {
+      writeWin?.(chapter.win);
       flames.visible = false;
       shower.mesh.visible = true;
     },

@@ -1,5 +1,7 @@
 import { Vector3 } from 'three';
 import { cityWalk } from './concepts/city.js';
+import { workshop } from './concepts/workshop.js';
+import { chapters, chapterFor, newStops } from './concepts/chapters.js';
 import { stops } from './concepts/district.js';
 import { Engine } from './core/engine.js';
 import { EV } from './core/events.js';
@@ -159,17 +161,23 @@ function boot() {
 
   // --- Concept experiences (standalone 3D encyclopedia entries) ---
   let cityPosition = null;
-  function startCity() {
+  let chapter = chapters[0];
+  const cityRoute = () => chapter.id ? 'district/' + chapter.start : 'city';
+  function startCity(destination) {
+    if (chapter !== destination) cityPosition = null;
+    chapter = destination;
+    const local = chapter.id ? newStops.filter(s => chapterFor(s.num) === chapter)
+      .map(s => ({ ...s, lesson: getConcept(s.num).title })) : stops;
     showMenu();
     ensureWorld();
     world.clearRoot();
     mover.clear();
     engine.reset();
     $('start-screen').hidden = true;
-    cityPosition ??= new Vector3(stops[0].x, 0.07, 3.4);
-    mission = cityWalk(world, progress, cityPosition);
+    cityPosition ??= new Vector3(local[0].x, 0.07, 3.4);
+    mission = cityWalk(world, progress, cityPosition, chapter, local);
   }
-  function startConcept(num, fromCity = false) {
+  function startConcept(num, fromCity = false, free = false) {
     const concept = getConcept(num);
     if (!concept?.create) return;
 
@@ -193,11 +201,11 @@ function boot() {
     $('start-screen').hidden = true;
     hud.show();
     hud.bind({
-      onRestart: () => startConcept(num, fromCity),
-      onMenu: () => { window.location.hash = fromCity ? 'city' : 'concepts'; },
+      onRestart: () => startConcept(num, fromCity, free),
+      onMenu: () => { window.location.hash = fromCity ? cityRoute() : 'concepts'; },
     });
 
-    mission = concept.create({
+    const ctx = {
       fromCity,
       onStoryComplete: () => {
         if (!progress.finishedStories.includes(num)) {
@@ -205,7 +213,7 @@ function boot() {
           save();
         }
       },
-      onNext: () => { window.location.hash = fromCity ? 'city' : `concept/${num + 1}`; },
+      onNext: () => { window.location.hash = fromCity ? cityRoute() : `concept/${num + 1}`; },
       engine,
       world,
       hud,
@@ -214,14 +222,32 @@ function boot() {
       mover,
       settings: progress.settings,
       onComplete: () => {},
-    });
+    };
+    mission = fromCity && num > 8 && !free
+      ? workshop(ctx, concept, () => startConcept(num, true, true))
+      : concept.create(ctx);
+    if (free) {
+      mission.fromCity = true;
+      const menu = $('btn-menu');
+      menu.textContent = 'Back to city';
+      menu.setAttribute('aria-label', 'Back to city');
+      const dispose = mission.dispose;
+      mission.dispose = () => {
+        menu.textContent = 'Menu';
+        menu.setAttribute('aria-label', 'Back to menu');
+        dispose();
+      };
+    }
   }
 
   function showLocation() {
     const hash = window.location.hash;
-    if (hash === '#city') return startCity();
-    const visit = stops.find((stop) => hash === '#city/' + stop.num);
+    if (hash === '#city') return startCity(chapters[0]);
+    const area = chapters.find(c => hash === '#district/' + c.start);
+    if (area) return startCity(area);
+    const visit = [...stops, ...newStops].find((stop) => hash === '#city/' + stop.num);
     if (visit) {
+      chapter = chapterFor(visit.num);
       cityPosition = new Vector3(visit.x, 0.07, visit.z + 2.1);
       startConcept(visit.num, true);
       return;
@@ -336,6 +362,14 @@ function boot() {
         mech.textContent = c.create && c.mission ? `${c.mechanic} · also in ${c.mission.toUpperCase()}` : c.mechanic;
         item.append(mech);
         li.append(item);
+        if (c.num > 8) {
+          const story = document.createElement('a');
+          story.href = '#city/' + c.num;
+          story.className = 'story-link';
+          story.textContent = progress.finishedStories.includes(c.num) ? '✓ Story' : 'Story';
+          story.setAttribute('aria-label', 'Play story for lesson ' + c.num);
+          li.append(story);
+        }
         return li;
       }),
     );
@@ -388,8 +422,8 @@ function boot() {
   });
   $('btn-missions').addEventListener('click', () => showPanel('missions'));
   $('btn-missions-back').addEventListener('click', () => showPanel('main'));
-  $('btn-concepts').addEventListener('click', () => { window.location.hash = 'city'; });
-  $('btn-city').addEventListener('click', () => { window.location.hash = 'city'; });
+  $('btn-concepts').addEventListener('click', () => { window.location.hash = cityRoute(); });
+  $('btn-city').addEventListener('click', () => { window.location.hash = cityRoute(); });
   $('btn-concepts-back').addEventListener('click', () => { window.location.hash = ''; });
   $('btn-sandbox').addEventListener('click', startSandbox);
   $('btn-settings').addEventListener('click', () => showPanel('settings'));
@@ -409,6 +443,7 @@ function boot() {
   $('btn-reset-progress').addEventListener('click', () => {
     if (window.confirm('Reset all mission progress and settings? This only clears CipherFun data.')) {
       progress = resetProgress();
+      chapter = chapters[0];
       cityPosition = null;
       applySettings();
       refreshMenu();

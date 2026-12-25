@@ -225,3 +225,48 @@
     margin: 0 0 4px;
   }
 }
+.city .atlas {
+  width: min(94vw, 390px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.city .atlas strong {
+  display: inline;
+  margin-right: 1em;
+}
+.city .destinations {
+  max-height: calc(90dvh - 74px);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.city .destinations button {
+  margin-top: 6px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.city .atlas [aria-current] {
+  border-color: #ffcb65;
+  color: #ffda88;
+}
+.city .atlas small {
+  color: #81e7d4;
+}
+@media (max-width: 460px) {
+  .city-top button.action {
+    padding: 5px;
+    font-size: 12px;
+  }
+}
+#concept-list li {
+  display: flex;
+  gap: 4px;
+}
+#concept-list a.story-link {
+  width: auto;
+  flex: none;
+  align-items: center;
+  color: #81e7d4;
+}

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { place } from './instruments.js';
 import { group, label, oval, honey, cream, mint, coral } from './story-cast.js';
+import { newStops, chapterFor } from './chapters.js';
 import { stops } from './district.js';
 
 const walnut = 0x613a38,
@@ -12,8 +13,8 @@ const wallColors = [0x88cfc7, 0xd99051, 0xffb49d, 0xa9a4da, 0x93c6f4, 0xffdb94, 
 // ceiling and side walls are visible without tilting the touch controls.
 export function interior(parent, num) {
   const room = group(parent, 0, 0, -7);
-  const { name, color } = stops.find((stop) => stop.num === num);
-  const wall = wallColors[num - 1];
+  const { name, color, icon } = [...stops, ...newStops].find((stop) => stop.num === num);
+  const wall = wallColors[num - 1] ?? chapterFor(num).sky;
   const cube = new T.BoxGeometry();
   const finishes = new Map();
   function finish(tint) {
@@ -85,7 +86,23 @@ export function interior(parent, num) {
     box(room, honey, 0, 0.32, 2.32, 6.96, 0.07, 0.07);
   }
   let door;
-  if (num === 1) {
+  if (num > 8) {
+    counter();
+    for (const s of [-1, 1]) {
+      const x = s * 2.39;
+      if ((num + s + 1) % 3 === 0) windowAt(x);
+      else {
+        box(room, walnut, x, 1.48, 0.24, 1.76, 2.1, 0.22);
+        box(room, honey, x, 1.48, 0.38, 1.61, 1.94, 0.09);
+        label(room, icon, 1.49, 1.8, x, 1.48, 0.45, '#172b45', '#ffe798')();
+      }
+      for (let j = 0; j < 3; j++) {
+        const h = 0.38 + 0.1 * ((num + j) % 4);
+        box(room, [color, coral, mint][j], x + 0.26 * (j - 1), 0.5 + h / 2, 1.6, 0.24, h, 0.48);
+        box(room, cream, x + 0.26 * (j - 1), 0.43 + h, 1.86, 0.19, 0.05, 0.04);
+      }
+    }
+  } else if (num === 1) {
     // Sorting cubbies, letters and the collection slot.
     windowAt(0);
     for (const s of [-1, 1]) {

@@ -36,7 +36,7 @@ export const stops = [
 const wood = 0x663953,
   blue = 0x213452,
   glass = 0xffce81;
-export function buildDistrict(root, completed) {
+export function buildDistrict(root, completed, stops, chapter) {
   // Batch the repeated facade details, paving stones and distant windows by shape.
   const shapes = [[], []];
   function piece(type, color, x, y, z, w, h, d, angle = 0) {
@@ -62,7 +62,7 @@ export function buildDistrict(root, completed) {
         1.05 * size,
       );
   }
-  box(0x59988a, 0, -0.55, -26, 100, 1, 69);
+  box(chapter.ground, 0, -0.55, -26, 100, 1, 69);
   box(0x2a879f, 0, -1.15, 21, 100, 0.5, 26);
   for (let i = 0; i < 94; i++)
     box(
@@ -85,7 +85,7 @@ export function buildDistrict(root, completed) {
   }
   // The connecting lanes use cool stone, with gold crossing stripes.
   for (const [row, { z }] of streets.entries()) {
-    const paving = [0xffdbad, 0xffccb9, 0xffe6b5][row];
+    const paving = chapter.id ? chapter.sky : [0xffdbad, 0xffccb9, 0xffe6b5][row];
     for (let i = -13; i <= 13; i++)
       for (let j = -1; j < 5; j++) {
         const x = i * 1.5;
@@ -135,7 +135,7 @@ export function buildDistrict(root, completed) {
       ball(0x49cde4, x, 2.17, z - 5, 1.28, 0.21, 1.1);
       for (let j = -2; j <= 2; j++)
         ball(0x90eeff, x + j * 0.26, 2.55, z - 5, 0.105, 1.25 - Math.abs(j) * 0.34, 0.12, j * -0.24);
-      label(root, 'Fountain Walk', 5, 0.9, x, 1.05, z - 2.48, '#14283e', '#fff3ce')();
+      label(root, chapter.streets[1].name, 5, 0.9, x, 1.05, z - 2.48, '#14283e', '#fff3ce')();
     }
   }
   const doors = stops.map(({ x, z, name, num, color, icon }) => {
@@ -211,6 +211,55 @@ export function buildDistrict(root, completed) {
       for (const s of [-1, 0, 1])
         box(cream, x + s * 1.26, 7.66 - Math.abs(s) * 0.54, -4, 0.12, 0.58, 0.12, -s * 0.75);
     }
+    if (chapter.id) {
+      const roof = num % 2 ? 4.65 : 5.12;
+      const accent = done ? mint : honey;
+      // Silhouettes remain visible above the awnings when the camera follows the player.
+      switch (chapter.id) {
+        case 1: // lighthouse
+          for (let j = 0; j < 4; j++) box(j % 2 ? cream : coral, x, roof + j * 0.43, -4, 0.92, 0.44, 0.92);
+          box(blue, x, roof + 1.6, -4, 1.43, 0.2, 1.43);
+          ball(accent, x, roof + 2, -4, 0.52, 0.52, 0.52);
+          break;
+        case 2:
+          for (let j = -1; j <= 1; j++)
+            box(j ? mint : accent, x + j, roof + 0.62 - Math.abs(j) * 0.25, -4, 0.85, 0.85, 0.85, 0.785);
+          break;
+        case 3: // magnifier
+          box(wood, x + 0.76, roof + 0.28, -4, 0.33, 1.36, 0.34, 0.78);
+          ball(honey, x, roof + 1, -4, 0.92, 0.92, 0.19);
+          ball(chapter.sky, x, roof + 1, -3.9, 0.75, 0.75, 0.19);
+          break;
+        case 4:
+          for (let j = -3; j <= 3; j++) box(cream, x + j, roof, -3.6, 0.59, 0.97, 0.65);
+          for (const s of [-1, 1]) box(color, x + s * 2.7, roof, -4, 1.16, 2.1, 1.16);
+          break;
+        case 5:
+          for (let j = -2; j <= 2; j++)
+            box(j % 2 ? mint : coral, x + j, roof, -4, 0.51, 1.25 + Math.cos(j + num), 0.5);
+          break;
+        case 6:
+          ball(blue, x, roof + 0.52, -4, 1, 1, 0.2);
+          ball(cream, x, roof + 0.52, -3.95, 0.84, 0.84, 0.22);
+          box(wood, x, roof + 0.79, -3.7, 0.12, 0.58, 0.1);
+          box(wood, x + 0.23, roof + 0.52, -3.7, 0.56, 0.11, 0.1);
+          break;
+        case 7:
+          for (const j of [-1, 0, 1])
+            ball(j ? mint : accent, x + j * 0.61, roof + 0.5, -4, 0.45, 1.17, 0.43, -j * 0.65);
+          break;
+        case 8:
+          ball(blue, x, roof, -4, 1.87, 1.6, 1.6);
+          box(cream, x + 0.76, roof + 1.16, -4, 2.64, 0.63, 0.63, 0.54);
+          box(accent, x + 1.87, roof + 1.84, -4, 0.32, 0.94, 0.94, 0.54);
+          break;
+        case 9:
+          ball(cream, x, roof + 0.79, -4, 0.58, 1.58, 0.58);
+          ball(blue, x, roof + 1, -3.54, 0.34, 0.34, 0.22);
+          for (const j of [-1, 1]) box(coral, x + j * 0.54, roof, -4, 0.38, 1.36, 0.42, j * 0.38);
+      }
+      if (done) for (let j = -2; j <= 2; j++) ball(mint, x + j, 4.23, -2.36, 0.15, 0.15, 0.15);
+    }
     const door = group(root, x - 0.75, 0, z - 2.47);
     const slab = place(
       door,
@@ -230,7 +279,7 @@ export function buildDistrict(root, completed) {
     }
     return door;
   });
-  const rewards = decorate(root, stops, completed, box, ball);
+  const rewards = decorate(root, stops, completed, box, ball, chapter);
   const batches = shapes.map((pieces, i) => {
     const geometry = i ? new T.SphereGeometry(1, 10, 8) : new T.BoxGeometry();
     const batch = new T.InstancedMesh(

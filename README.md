@@ -149,19 +149,25 @@ scripts/     headless browser smoke test (plays everything end to end)
 
 ## Walking around Cipher City
 
-Open **Concept Lab** or `#city` to explore Birthday Quay, Fountain Walk and
-Lantern Lane. Four garden paths connect the streets. Tap **Map** to see
-your location and pick a destination. Drag anywhere on the
-street to walk, use WASD or the arrow keys, or tap a storefront or its name to
-walk there automatically. Inside each doorway, tap the highlighted object
-or use the action button to start. **City** returns to the street.
-Each completed story adds a decoration or character and saves a checkmark
-on this device. After all eight stories, follow **Join the party** to the
-fountain and blow out the candles. **All lessons** opens the full list at `#concepts`.
+Open **Concept Lab** or `#city` for Birthday Quay. Tap **World** to travel
+between ten neighborhoods and check progress. All 75 stories are open from
+the start. **Map** shows your location and destinations in the current area.
+Drag to walk, use WASD or the arrow keys, or tap a storefront to walk there.
 
-The eight stops are defined in `src/concepts/district.js`. The walking controls,
-camera and route markers live in `src/concepts/city.js`. Street geometry and
-routing are shared in `src/concepts/streets.js`.
+Inside, tap the highlighted object or the action button. Use **City** to
+return to the street. Finished rooms save a checkmark on this device. Visit
+the fountain after clearing a neighborhood to celebrate and continue to
+the next one. Finish Future City to launch the rocket.
+
+Use `#city/1` through `#city/75` to share a room, or `#district/9` to open
+Secret Harbor. Each district uses its first lesson number. **All lessons**
+opens `#concepts`. For lessons 9–75, **Story** opens the room and the lesson
+title keeps the original `#concept/N` experiment available in **Free play**.
+
+The opening stops live in `src/concepts/district.js`. The remaining stops
+use `chapters.js` for geography and `journeys.js` for room tasks. The four
+shared interactions in `workshop.js` cover sorting, matching, assembly and
+collection. Street geometry and routing live in `streets.js`.
 
 ## Adding a Concept Lab story
 

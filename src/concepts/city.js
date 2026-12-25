@@ -1,21 +1,24 @@
 import * as T from 'three';
-import { buildDistrict, stops } from './district.js';
+import { buildDistrict } from './district.js';
 import { el, button } from './framework.js';
-import { streets, lanes, routeBetween, walkable } from './streets.js';
+import { chapters, numbers } from './chapters.js';
+import { lanes, routeBetween, walkable } from './streets.js';
 import './city.css';
 
 const clamp = T.MathUtils.clamp;
-export function cityWalk(world, progress, position) {
+export function cityWalk(world, progress, position, chapter, stops) {
+  const { streets } = chapter;
+  const nextChapter = chapters[chapter.id + 1];
   const done = progress.finishedStories;
   const reduced = progress.settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const district = buildDistrict(world.root, done);
+  const district = buildDistrict(world.root, done, stops, chapter);
   const { player, doors, boat, residents, trail } = district;
   const pos = player.base.position;
   pos.copy(position);
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 95);
   world.setLabCamera(camera);
   const background = world.scene.background;
-  world.scene.background = new T.Color(0xffb7a3);
+  world.scene.background = new T.Color(chapter.sky);
   const app = el('section', 'city');
   const field = el('div', 'city-field');
   field.tabIndex = 0;
@@ -25,7 +28,12 @@ export function cityWalk(world, progress, position) {
   map.setAttribute('aria-label', 'Cipher City map');
   const mapBoard = el('div', 'street-plan');
   const mapClose = button('Close', () => map.close());
-  map.append(el('strong', null, 'Where to?'), mapBoard, el('p', null, 'Tap a destination to walk there.'), mapClose);
+  map.append(
+    el('strong', null, chapter.name),
+    mapBoard,
+    el('p', null, 'Tap a destination to walk there.'),
+    mapClose,
+  );
   app.append(map);
   const nextStop = stops.find((s) => !done.includes(s.num));
   const title = button('', () => {
@@ -67,7 +75,7 @@ export function cityWalk(world, progress, position) {
   }
   if (nextStop) mapBoard.append(el('span', 'map-fountain', 'Fountain'));
   else {
-    const party = button('Party', () => {
+    const party = button(chapter.id ? 'Finale' : 'Party', () => {
       map.close();
       walkToParty();
     });
@@ -79,7 +87,38 @@ export function cityWalk(world, progress, position) {
   mapBoard.append(here);
   const back = button('Home', () => (location.hash = ''));
   const list = button('All lessons', () => (location.hash = 'concepts'));
-  top.append(back, title, list);
+  const atlas = el('dialog', 'street-map atlas');
+  atlas.setAttribute('aria-label', 'Neighborhoods');
+  atlas.append(
+    el('strong', null, 'Cipher City · ' + done.length + ' / 75'),
+    button('Close', () => atlas.close()),
+  );
+  const destinations = el('div', 'destinations');
+  atlas.append(destinations);
+  for (const area of chapters) {
+    const ids = numbers(area);
+    const finished = ids.filter((n) => done.includes(n)).length;
+    const travel = button('', () => {
+      atlas.close();
+      if (chapter !== area) location.hash = area.id ? 'district/' + area.start : 'city';
+    });
+    travel.append(
+      el('span', null, area.icon + '  ' + area.name),
+      el('small', null, finished + ' / ' + ids.length + (finished === ids.length ? ' ✓' : '')),
+    );
+    if (chapter === area) travel.setAttribute('aria-current', 'location');
+    destinations.append(travel);
+  }
+  app.append(atlas);
+  const worldMap = button('World', () => {
+    if (entering) return;
+    release();
+    keys.clear();
+    target = null;
+    atlas.showModal();
+    destinations.querySelector('[aria-current]').scrollIntoView({ block: 'center' });
+  });
+  top.append(back, title, worldMap, list);
   const pad = el('div', 'city-pad');
   const thumb = el('div');
   pad.append(thumb);
@@ -90,13 +129,16 @@ export function cityWalk(world, progress, position) {
   hint.setAttribute('role', 'status');
   const go = button('', () => {
     if (target) target = null;
-    else if (atParty) celebrate();
+    else if (atParty && celebrated) {
+      if (nextChapter) location.hash = 'district/' + nextChapter.start;
+      else worldMap.click();
+    } else if (atParty) celebrate();
     else if (suggested) walkTo(suggested);
     else walkToParty();
   });
   go.classList.add('primary');
   dock.append(hint, go);
-  let welcome = !done.length;
+  let welcome = !count;
   app.append(field, top, pad, dock);
   document.getElementById('app').append(app);
   field.focus();
@@ -203,7 +245,7 @@ export function cityWalk(world, progress, position) {
     release();
   });
   listen(window, 'keydown', (e) => {
-    if (map.open || e.ctrlKey || e.altKey || e.metaKey || entering) return;
+    if (map.open || atlas.open || e.ctrlKey || e.altKey || e.metaKey || entering) return;
     const key = e.key.toLowerCase();
     if (['arrowleft', 'arrowup', 'arrowright', 'arrowdown', 'a', 'w', 's', 'd'].includes(key)) {
       keys.add(key);
@@ -240,7 +282,7 @@ export function cityWalk(world, progress, position) {
         camera.updateProjectionMatrix();
         app.style.opacity = String(Math.max(0, 1 - arrival * 3));
       }
-      doors[entering.num - 1].rotation.y = -Math.min(1, arrival * 4) * 1.46;
+      doors[stops.indexOf(entering)].rotation.y = -Math.min(1, arrival * 4) * 1.46;
       pos.z = entering.z - 1.52 - Math.min(1, arrival * 2) * 1.15;
       if (reduced || arrival > 0.48) location.hash = 'city/' + entering.num;
     } else {
@@ -343,28 +385,36 @@ export function cityWalk(world, progress, position) {
     const action = target
       ? 'Stop walking'
       : atParty
-        ? 'Blow out candles'
+        ? celebrated
+          ? nextChapter
+            ? 'Next · ' + nextChapter.name
+            : 'View progress'
+          : chapter.action
         : nearest
           ? 'Enter ' + nearest.name
           : nextStop
             ? 'Visit ' + nextStop.name
-            : 'Join the party';
+            : chapter.id
+              ? 'Visit fountain'
+              : 'Join the party';
     if (go.textContent !== action) go.textContent = action;
-    go.hidden = atParty && celebrated && !target;
+
     const text = target?.stop
       ? 'Walking to ' + target.stop.name
       : target?.party
-        ? 'Meet Bob at the fountain'
+        ? 'Meet at the fountain'
         : nearest
           ? nearest.lesson + ' · ' + nearest.task
           : atParty
             ? celebrated
-              ? 'Happy birthday, Bob! You made it happen.'
-              : 'Make a wish with Bob!'
+              ? chapter.win
+              : chapter.id
+                ? chapter.name + ' complete!'
+                : 'Make a wish with Bob!'
             : !nextStop
-              ? 'All eight stops complete! Meet at the fountain.'
+              ? 'All stops complete! Meet at the fountain.'
               : welcome
-                ? 'Help Alice plan Bob’s party. Tap Map to explore.'
+                ? chapter.goal
                 : 'Drag to walk · Tap a shop to enter';
     if (hint.textContent !== text) hint.textContent = text;
     const edge = Math.max(0, 22 - camera.right * 0.5);
