@@ -202,7 +202,7 @@ export function createStory(lab, { title, steps, build, onNext, onExplore }) {
     progress.setAttribute('aria-label', steps[index]);
     if (index === 0) {
       caption.replaceChildren(
-        el('strong', null, speaker + ' · ' + original),
+        el('strong', null, original),
         el('span', null, message.problem),
         el('span', 'story-goal', message.goal),
       );

@@ -361,7 +361,7 @@ for (const [index, actions] of [
   ['Start the hunt', 'Run robot', 'Take star'],
   ['Try the printer', '+ Slot', '+ Slot', 'Print tickets'],
   ['Taste test', 'Draw cherry', 'Draw mix', 'Mix', 'Pack sweets'],
-  ['Test lights', 'Replay seed', 'Fresh draw', 'Start show'],
+  ['Test lights', 'Use 42 again', 'Pick random colors', 'Start show'],
 ].entries()) {
   await page.goto('http://localhost:5173/#city/' + (index + 5));
   for (const name of actions) {
@@ -375,8 +375,8 @@ for (const [index, actions] of [
 await page.locator('.street-plan button').nth(7).click();
 await page.waitForURL('**/#city/8');
 await clickAction('Free play');
-await clickAction('Replay seed');
-await clickAction('Fresh draw');
+await clickAction('Use 43 again');
+await clickAction('Pick random colors');
 await clickAction('Restart');
 await page.getByText('Test lights', { exact: true }).waitFor();
 

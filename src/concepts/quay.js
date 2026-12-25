@@ -60,7 +60,7 @@ function challenge(ctx, num, concept, title, about, request, start, reward, less
     game.finish?.();
     beat(3, concept, lesson, 'Next →', ctx.onNext, { complete: true });
   }
-  const game = build({ tool, prompt, status, set });
+  const game = build({ tool, prompt, status, set, guided: () => story.playing });
   let age = 0;
   lab.mission.update = (dt) => {
     if (!tool.visible) return;
@@ -333,95 +333,104 @@ export const lightStory = (ctx) =>
     8,
     'Random generation',
     'The light show',
-    'A toy generator repeats its sequence when restarted with the same seed. The fresh lights use the browser’s secure random source, crypto.getRandomValues. Short patterns can repeat by chance.',
+    'A seed is a starting number. Give the same light machine the same seed and it always makes the same pattern. For the party, the browser picks each light at random. Some colors can still match by chance.',
     {
-      problem: 'The party lights need to repeat for practice and surprise Bob at the finale.',
-      goal: 'Replay the same pattern with a seed, then draw a fresh one.',
+      problem: 'Bob saw us practice the light show. Now he knows which colors come next!',
+      goal: 'Repeat the practice lights, then mix up the colors to surprise Bob.',
     },
     'Test lights',
     'Start show',
-    'The same seed replays the rehearsal. Fresh randomness keeps the finale a surprise.',
-    ({ tool, prompt, status, set }) => {
+    'The same starting number always repeats the pattern. Random picks keep Bob guessing!',
+    ({ tool, prompt, status, set, guided }) => {
       const showLights = range(6, (i) => oval(set.root, cream, (i - 2.5) * 0.81, 1.15, 2, 0.34));
       showLights.forEach((bulb) => (bulb.visible = false));
-      const rows = ['Rehearsal', 'Replay', 'Finale'].map((name, r) => {
-        const y = 1.78 - r * 2.18;
-        sign(tool, name, 4.48, 0.76, 0, y + 0.53);
-        return range(6, (i) => {
+      // Keep practice in view while the player changes the second row.
+      const rows = [1.05, -1.75].map((y) => {
+        const title = sign(tool, '', 6.4, 0.81, 0, y + 1.06);
+        const lights = range(6, (i) => {
           const x = (i - 2.5) * 1.36;
-          const bulb = oval(tool, cream, x, y - 0.48, 0.3, 0.61, 0.61, 0.3);
-          const write = sign(tool, '·', 0.76, 0.75, x, y - 0.48, 0.65);
+          const bulb = oval(tool, cream, x, y, 0.3, 0.63, 0.63, 0.3);
+          const write = sign(tool, '·', 0.76, 0.75, x, y, 0.65);
           return { bulb, write };
         });
+        return { title, lights };
       });
-      let seed, age, lit;
-      function light(r, values) {
+      const result = sign(tool, '', 7.6, 0.9, 0, -3.27);
+      let seed = 41,
+        practice,
+        age,
+        replayed;
+      function pattern() {
+        const rng = seededRng(seed);
+        return range(6, () => Math.floor(rng() * colors.length));
+      }
+      function light(row, name, values) {
         age = 0;
-        lit = r;
-        rows[r].forEach(({ bulb, write }, i) => {
+        row.title(name);
+        row.lights.forEach(({ bulb, write }, i) => {
           const k = values[i];
           bulb.material.color.setHex(colors[k] ?? 0x465b75);
           write(symbols[k] ?? '·');
         });
       }
-      function rehearsal(r) {
-        const rng = seededRng(seed);
-        light(
-          r,
-          range(6, () => Math.floor(rng() * 4)),
+      function reset() {
+        seed++;
+        replayed = false;
+        practice = pattern();
+        status('Can you repeat it?');
+        light(rows[0], 'Practice · ' + seed, practice);
+        light(rows[1], 'Your replay', []);
+        result('Use the same number');
+        prompt('The machine started with ' + seed + '. Try that number again and compare the two rows.', [
+          ['Use ' + seed + ' again', replay],
+        ]);
+      }
+      function replay() {
+        replayed = true;
+        light(rows[1], 'Replay · ' + seed, pattern());
+        status('Same number, same lights');
+        result('✓  All 6 match');
+        prompt(
+          'That starting number is called a seed. The same seed always gives us the same lights.',
+          [['Pick random colors', finale]],
         );
-        status('Seed ' + seed + (r ? '  ·  same pattern' : ''));
-        if (!r)
-          prompt('Restart with the same seed to replay the rehearsal.', [
-            ['Replay seed', () => rehearsal(1)],
-          ]);
-        else
-          prompt('The rows match. Which source can give us a surprise finale?', [
-            ['Same seed', () => rehearsal(1)],
-            ['Fresh draw', finale],
-          ]);
       }
       function finale() {
-        light(
-          2,
-          Array.from(crypto.getRandomValues(new Uint8Array(6)), (v) => v % 4),
-        );
-        status('Fresh draw  ✦');
+        const picks = Array.from(crypto.getRandomValues(new Uint8Array(6)), (v) => v % 4);
+        light(rows[1], 'Party · random colors', picks);
+        const changed = picks.filter((color, i) => color !== practice[i]).length;
+        status('Bob’s surprise');
+        result(changed + ' of 6 lights changed');
         prompt(
-          'A fresh draw can change the pattern. Some lights may still match by chance.',
-          [
-            ['New seed', reset],
-            ['Redraw', finale],
-          ],
+          changed === 0
+            ? 'All six matched by chance! You can mix them again.'
+            : changed === 6
+              ? 'Every light changed this time! A random pick can still repeat a color.'
+              : 'Each light got a random color. Some still match the practice lights by chance.',
+          [['Mix again', finale], ...(!guided() ? [['New number', reset]] : [])],
           true,
         );
-      }
-      function reset() {
-        seed = seed === undefined ? 42 : seed + 1;
-        light(1, []);
-        light(2, []);
-        rehearsal(0);
       }
       return {
         reset,
         tap({ y }) {
-          if (y > -1.6) rehearsal(1);
-          else if (lit !== 0) finale();
+          if (y > 0 || !replayed) replay();
+          else finale();
         },
         finish() {
           showLights.forEach((lamp, i) => {
             lamp.visible = true;
-            lamp.material.color.copy(rows[2][i].bulb.material.color);
+            lamp.material.color.copy(rows[1].lights[i].bulb.material.color);
             lamp.material.emissive.copy(lamp.material.color).multiplyScalar(0.5);
           });
         },
         update(time, dt) {
           age += dt;
           rows.forEach((row, r) =>
-            row.forEach(({ bulb }, i) => {
+            row.lights.forEach(({ bulb }, i) => {
               bulb.material.emissive
                 .copy(bulb.material.color)
-                .multiplyScalar(r === lit && time && Math.floor(age * 8) === i ? 0.85 : 0.12);
+                .multiplyScalar((replayed || r === 0) && time && Math.floor(age * 8) === i ? 0.85 : 0.12);
             }),
           );
         },
