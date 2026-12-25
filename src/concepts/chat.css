@@ -97,3 +97,7 @@
 .city:has(.resident-chat[open]) :is(.talk-bubble, .city-marker, .city-top, .city-dock) {
   visibility: hidden;
 }
+/* Leave the cake and lanterns visible while Bob and Charlie stand beside them. */
+.at-cake .talk-bubble:not(:hover, :focus-visible) span {
+  visibility: hidden;
+}

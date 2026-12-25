@@ -42,10 +42,10 @@ test('Existing story and settings data survive the move to one city', (t) => {
   assert.deepEqual(loadProgress().factCursor, {});
   assert.deepEqual(loadProgress().completedFinales, []);
 });
-test('Each neighborhood has three distinct finale decisions with feedback', () => {
+test('Each quiz finale has three distinct decisions with feedback', () => {
   assert.deepEqual(
     Object.keys(finales).map(Number),
-    chapters.map((c) => c.start),
+    chapters.slice(1).map((c) => c.start),
   );
   for (const rounds of Object.values(finales)) {
     assert.equal(new Set(rounds.map((r) => r[0])).size, 3);

@@ -1,26 +1,6 @@
 // Each decision uses an idea from a different stop. The second choice in
 // each record is the intended action. The renderer varies its position.
 export const finales = {
-  1: [
-    [
-      'Bob is nearby. How should the birthday invitation travel?',
-      'Lock the note',
-      'Leave it open',
-      'Locking it keeps the surprise private.',
-    ],
-    [
-      'The rehearsal lights were perfect. Repeat the pattern.',
-      'Reuse seed 42',
-      'Pick fresh colors',
-      'The same seed replays the same pattern.',
-    ],
-    [
-      'For the party, make the lights a surprise.',
-      'Pick fresh colors',
-      'Reuse seed 42',
-      'Fresh choices can change the show. Some colors may repeat.',
-    ],
-  ],
   9: [
     [
       'Only the captain should read the map. What protects the cargo?',

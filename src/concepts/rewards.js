@@ -1,3 +1,4 @@
+import { giftTag, pattern } from './party-plan.js';
 import { souvenir } from './souvenirs.js';
 import { confettiShower, group, oval, label, cream, honey, mint, coral } from './story-cast.js';
 import { block } from './instruments.js';
@@ -10,7 +11,7 @@ const palette = [coral, honey, mint, 0xb08aff];
 // pieces get their own meshes. A single time of zero also frames reduced motion.
 export function decorate(root, stops, done, box, ball, chapter) {
   const motions = [];
-  let shower, flames, launch, writeWin;
+  let shower, flames, launch, writeWin, cakeLights;
   for (const { num, x, z } of stops) {
     if (!done.includes(num)) continue;
     if (num === 1) {
@@ -146,6 +147,13 @@ export function decorate(root, stops, done, box, ball, chapter) {
           ball(palette[i + (s === 1 ? 1 : 0)], x, y, z, 0.51, 0.73, 0.49);
           ball(cream, x - 0.16, y + 0.34, z + 0.38, 0.08, 0.14, 0.08);
         }
+      cakeLights = group(root, 0, 0, z);
+      cakeLights.visible = false;
+      label(cakeLights, giftTag('BOB'), 2.45, 0.96, 0, 0.69, 0.81, '#642556', '#ffefae')();
+      pattern(42).forEach((color, i) => {
+        const lamp = oval(cakeLights, palette[color], (i - 2.5) * 0.91, 3.28, 0.5, 0.29);
+        lamp.material.emissive.copy(lamp.material.color).multiplyScalar(0.35);
+      });
       label(root, 'Happy birthday, Bob!', 5.65, 1.14, 0, 4.08, z, '#642556', '#ffefae')();
     }
   }
@@ -154,6 +162,7 @@ export function decorate(root, stops, done, box, ball, chapter) {
     celebrate() {
       writeWin?.(chapter.win);
       flames.visible = false;
+      if (cakeLights) cakeLights.visible = true;
       shower.mesh.visible = true;
     },
     dispose: () => shower?.dispose(),

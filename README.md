@@ -11,7 +11,7 @@ No backend, no accounts, no analytics — a fully static site.
 
 Choose **Play** to enter Birthday Quay or **Continue** to return to the last
 street. Explore 75 stories across ten neighborhoods. Every location is
-available through **World**. Completing the local stories opens a three-part
+available through **World**. Completing the local stories opens a
 final challenge at the fountain. Earn a star, celebrate and travel onward.
 
 Tap a passerby or their speech bubble. Alice walks over and the two turn
@@ -112,27 +112,20 @@ collection. Street geometry and routing live in `streets.js`.
 
 ## Adding a Concept Lab story
 
-The first eight lessons share a surprise party at a treehouse. Players send
+The first eight lessons share a surprise party at the fountain. Players send
 an invitation, find the cake, stamp a gift tag and count votes for a party
 badge. Then they find a prize in the Toy Depot, print tickets at the Print Shop,
 choose surprise flavors at the Candy Bar and rehearse a light show at the Light Lab.
 Each story opens independently at `#concept/1` through `#concept/8`. **Free play** skips the story and
 **Restart** replays it.
 
-For a new story, follow the examples in `src/concepts/intro.js`, `src/concepts/party.js` and `src/concepts/quay.js`.
-
-1. Use `createStage` from `story.js` for the responsive camera, touch coordinates,
-   lesson title and optional explanation. Put the interactive object in `lab.tool`.
-2. Call `createStory` with the scene builder, step names and free play reset.
-   Reuse `story-cast.js` for characters and colors. Keep location-specific
-   scenery in a separate module like `birthday.js`.
-3. Pass `{ problem, goal }` as the message for `beat(0, …)`. Write one sentence
-   explaining the story problem and one describing the player’s goal. The opening
-   shows the concept name and highlights the goal. Use later beats for short prompts, delayed
-   hints and a single main action. Keep a tap alternative for drag gestures.
-4. Return `story.mission` so updates and cleanup run on the shared game loop.
-   Check the standalone link, reduced motion, portrait and landscape layouts,
-   free play, restart and navigation in the browser.
+For Birthday Quay, see `src/concepts/adventure.js`. Each room has a problem,
+a takeaway and a builder. Use the shared stage for the camera, cast and controls.
+Position a native button with `hit` over each toy, and give every drag a tap
+alternative. Use `say` for feedback, `bar` for optional hints and actions,
+and `finish` only when the player solves the puzzle. The fountain reuses the
+stamp alphabet and lantern pattern in `party-plan.js`. The original instruments
+in `intro.js`, `party.js` and `quay.js` remain available in Free play.
 
 ## Known limitations
 

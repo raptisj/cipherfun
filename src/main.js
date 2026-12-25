@@ -1,3 +1,4 @@
+import { quayAdventure } from './concepts/adventure.js';
 import { welcome } from './concepts/welcome.js';
 import { Vector3 } from 'three';
 import { cityWalk } from './concepts/city.js';
@@ -163,7 +164,7 @@ function boot() {
 
     const showTools = () => {
       removeTools = installTools(num, () => {
-        if (num <= 8 && !free) startConcept(num, fromCity);
+        if (num <= 8 && !fromCity) startConcept(num);
         else location.hash = 'city/' + num;
       });
     };
@@ -188,7 +189,12 @@ function boot() {
       settings: progress.settings,
       onComplete: () => {},
     };
-    if (fromCity && num > 8 && !free) {
+    if (num <= 8 && !free) {
+      active = quayAdventure(ctx, concept, () => {
+        if (fromCity) location.hash = 'free/' + num;
+        else startConcept(num, false, true);
+      });
+    } else if (fromCity && num > 8 && !free) {
       active = workshop(ctx, concept, () => {
         location.hash = 'free/' + num;
       });

@@ -31,7 +31,7 @@ await shot('01-menu');
 await clickAction('Play');
 await clickAction('Visit Post Office');
 await page.waitForURL('**/#city/1');
-await page.getByText('Send invitation', { exact: true }).waitFor();
+await page.getByLabel('Lock invitation').waitFor();
 await page.getByRole('button', { name: 'Return to city' }).click();
 await page.waitForURL('**/#city');
 await clickAction('All lessons');
@@ -58,18 +58,20 @@ await drawer.waitFor({ state: 'hidden' });
 
 // Complete the second half of Birthday Quay and check the matching city doors.
 for (const [index, actions] of [
-  ['Start the hunt', 'Run robot', 'Take star'],
-  ['Try the printer', '+ Slot', '+ Slot', 'Print tickets'],
-  ['Taste test', 'Draw cherry', 'Draw mix', 'Mix', 'Pack sweets'],
-  ['Test lights', 'Replay with 42', 'Pick random colors', 'Start show'],
+  [],
+  ['Print tickets', 'Add slot', 'Add slot', 'Print tickets'],
+  ['Remove sweet 1', 'Add Lime', 'Add Lemon', 'Add Lime', 'Add Lemon', 'Draw a sweet'],
+  ['Drop balls', 'Next seed', 'Next seed', 'Drop balls'],
 ].entries()) {
   await page.goto('http://localhost:5173/#city/' + (index + 5));
-  for (const name of actions) {
-    await page.getByRole('button', { name, exact: true }).click();
-    if (name === 'Pick random colors' && await page.locator('.story-caption strong').count()) {
-      throw new Error('Light Lab instructions should have no speaker label');
+  if (index === 0) {
+    for (let i = 1; i <= 6; i++) {
+      await clickAction('Drawer ' + i);
+      await page.locator('.adventure:not([inert])').waitFor();
+      if (await page.locator('.story-caption strong').count()) break;
     }
   }
+  for (const name of actions) await clickAction(name);
   await clickAction('Back to city');
   await clickAction('Open city map');
   await page.locator('.street-plan button').nth(index + 4).filter({ hasText: '✓' }).waitFor();
@@ -87,22 +89,16 @@ await clickAction('Back to 42');
 if ((await lightRows()) !== originalLights) throw new Error('Seed 42 did not restore the practice lights');
 await clickAction('Pick random colors');
 await clickAction('Restart');
-await page.getByText('Test lights', { exact: true }).waitFor();
-await clickAction('Free play');
+await page.getByLabel('Practice seed').waitFor();
 await page.getByRole('button', { name: 'Back to city', exact: true }).click();
 await page.waitForURL('**/#city');
 await page.locator('.city-field').waitFor();
 
 await page.goto('http://localhost:5173/#concept/3');
-await page.getByText('Make a tag').waitFor();
+await page.getByLabel('Stamp B').waitFor();
 await page.reload();
-await page.locator('.room-prop').click();
-await clickAction('Diamond');
-await page.getByText('Check the key for B.', { exact: false }).waitFor();
-for (const name of ['Star', 'Heart', 'Star', 'Wrap it']) {
-  await page.getByRole('button', { name, exact: true }).click();
-}
-await page.getByText('Gift ready!').waitFor();
+for (const name of ['Stamp A', 'Stamp B', 'Stamp O', 'Stamp B']) await clickAction(name);
+await page.getByText('A secret tag for Bob!').waitFor();
 await clickAction('Free play');
 await page.getByRole('textbox', { name: 'Message' }).fill('HELLO HELLO');
 const ciphertext = page.getByLabel('Ciphertext');
@@ -113,13 +109,10 @@ await clickAction('Reveal the machine design');
 await page.getByRole('button', { name: 'Hide the machine design', expanded: true }).waitFor();
 if (await page.locator('#inspector').isVisible()) throw new Error('Machine controls opened the inspector');
 await page.click('.instrument-next');
-await page.locator('.room-prop').click();
 await clickAction('Stack votes');
-await clickAction('Diamond, 2 votes');
-await clickAction('Star, 4 votes');
-await clickAction('Add two hearts');
-await clickAction('Heart, 5 votes');
-await page.getByText('Hearts win!').waitFor();
+await clickAction('Choose ★');
+await clickAction('Choose ♥');
+await page.getByText('Four hearts!', { exact: false }).waitFor();
 await clickAction('Free play');
 await clickAction('Clear votes');
 await clickAction('Star, 0 votes');
@@ -131,11 +124,8 @@ await page.setViewportSize({ width: 1280, height: 800 });
 
 // Both stories are standalone and retain the original experiments in free play.
 await page.goto('http://localhost:5173/#concept/1');
-for (const name of ['Send invitation', 'Rewind ↶', 'Encrypt', 'Deliver to Charlie', 'Decrypt']) {
-  await page.getByRole('button', { name, exact: true }).click();
-}
-await page.getByText('Surprise saved!', { exact: true }).waitFor();
-if (await page.locator('.instrument output').textContent() !== 'TREEHOUSE') throw new Error('Invitation lost');
+for (const name of ['Send to Charlie', 'Lock invitation', 'Send to Charlie']) await clickAction(name);
+await page.getByText('Charlie unlocked the invitation!').waitFor();
 await clickAction('Free play');
 await page.locator('.instrument input').fill('HELLO');
 await page.getByRole('button', { name: 'Encrypt', exact: true }).click();
@@ -144,26 +134,22 @@ await page.getByRole('button', { name: 'Decrypt', exact: true }).click();
 await page.getByText('Unlocked!', { exact: false }).waitFor();
 if (await page.locator('.instrument output').innerText() !== 'HELLO') throw new Error('Message changed');
 await page.click('.instrument-next');
-await clickAction('Try the wheel');
-for (let i = 0; i < 3; i++) await page.getByLabel('Decrease shift').click();
-const answer = await page.locator('.pairs b:last-child').allTextContents();
-if (answer.join('') !== 'CAKE') throw new Error('Unexpected birthday clue');
-await clickAction('Open the door');
-await page.getByText('Surprise, Bob!', { exact: true }).waitFor();
+for (let i = 0; i < 3; i++) await clickAction('Turn back');
+await clickAction('Open door');
+await page.getByText('The cake is ready!').waitFor();
 await clickAction('Free play');
 for (let i = 0; i < 3; i++) await page.getByLabel('Increase shift').click();
 const letters = await page.locator('.pairs b:last-child').allTextContents();
 if (letters.join('') !== 'KHOOR') throw new Error('Unexpected shift');
 await shot('48-concept-caesar');
 await page.click('#btn-restart');
-await page.getByRole('button', { name: 'Try the wheel' }).waitFor();
-await page.click('#btn-menu');
+await page.getByLabel('Increase shift').waitFor();
 
 // The eight stories above unlock the shared fountain celebration.
 await page.goto('http://localhost:5173/#city');
 await clickAction('Join the party');
 await page.getByRole('button', { name: 'Final challenge' }).click({ timeout: 90000 });
-for (const name of ['Lock the note','Next','Reuse seed 42','Next','Pick fresh colors','Blow out candles']) {
+for (const name of ['O ♥', 'B ◆', 'O ♥', 'B ◆', '+', '+', 'Blow out candles']) {
   await page.getByRole('button', { name, exact: true }).click();
 }
 await page.getByText('Happy birthday, Bob! You made it happen.', { exact: true }).waitFor();

@@ -361,3 +361,20 @@
     font-size: 13px;
   }
 }
+.party-picks {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.party-picks button { min-width:48px; min-height:48px; }
+.party-pattern {
+  white-space: pre;
+  font-size: 24px;
+  line-height:1.5;
+  background:#071426;
+  color:#ffda88;
+  padding:8px;
+  margin-bottom:12px;
+  border-radius:14px;
+}

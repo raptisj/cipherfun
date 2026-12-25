@@ -3,7 +3,7 @@ import { createStage, createStory } from './story.js';
 import { birthdaySet } from './birthday.js';
 import { block } from './instruments.js';
 import { group, oval, label, cream, honey, coral, mint } from './story-cast.js';
-import { seededRng } from '../core/rng.js';
+import { pattern } from './party-plan.js';
 
 const navy = 0x193653;
 const colors = [coral, honey, mint, 0x9980ff];
@@ -384,10 +384,6 @@ export const lightStory = (ctx) =>
       };
 
       let seed, age, replayed;
-      function pattern(value) {
-        const rng = seededRng(value);
-        return range(6, () => Math.floor(rng() * colors.length));
-      }
       function light(row, name, values) {
         age = 0;
         row.title(name);

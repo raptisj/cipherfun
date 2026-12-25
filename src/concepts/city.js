@@ -537,6 +537,7 @@ export function cityWalk(world, progress, position, chapter, stops, save) {
     camera.position.set(focus.x, 23, focus.z + 20);
     camera.lookAt(focus);
     camera.updateMatrixWorld();
+    field.classList.toggle('at-cake', !chapter.id && atParty);
     chat.place(camera, entering);
     projected.set(suggested?.x ?? 0, 0.18, (suggested?.z ?? streets[1].z) - 1.18).project(camera);
     marker.style.left = clamp(((projected.x + 1) * innerWidth) / 2, 24, innerWidth - 24) + 'px';

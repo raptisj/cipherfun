@@ -1,0 +1,54 @@
+.instrument-stage.adventure {
+  position: relative;
+  cursor: default;
+  touch-action: none;
+}
+.adventure .prop-hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: min(44px, 11.6cqmin);
+  min-height: min(44px, 11.6cqmin);
+  border-radius: 22%;
+  border: 2px dashed #ffdf88;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  touch-action: none;
+}
+.adventure .prop-hit:focus-visible,
+.adventure .prop-hit:hover {
+  border-style: solid;
+  box-shadow: 0 0 14px #ffcd52aa;
+}
+.adventure .prop-hit:disabled {
+  visibility: hidden;
+}
+.adventure .prop-hit:active {
+  background: #ffe79733;
+}
+.adventure-panel .story-caption {
+  min-height: 5em;
+  align-content: center;
+}
+.adventure-panel .instrument-row {
+  flex-wrap: wrap;
+}
+.adventure-panel .instrument-row button.action {
+  min-width: 44px;
+  padding: 6px 12px;
+}
+@media (max-height: 420px) {
+  .adventure-panel .story-caption {
+    min-height: 0;
+    font-size: 14px;
+    padding: 6px;
+  }
+  .adventure-panel .instrument-row button.action {
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+}
+/* The result is part of the puzzle feedback, even in a short landscape view. */
+.adventure-panel .story-caption:not(:has(.story-goal)) strong {
+  display: block;
+}
