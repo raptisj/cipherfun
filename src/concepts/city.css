@@ -1,0 +1,227 @@
+.city,
+.city-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.city-field {
+  outline: none;
+  cursor: crosshair;
+}
+.city-top,
+.city-dock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102039ef;
+  box-shadow: 0 6px 18px #091a3738;
+  border: 1px solid #ffffff30;
+  border-radius: 20px;
+  text-align: center;
+}
+.city-top {
+  top: 10px;
+  width: min(560px, 96%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px;
+  gap: 4px;
+}
+.city-title {
+  display: grid;
+  font-size: 18px;
+}
+.city-title span {
+  font-size: 12px;
+  color: #99e6da;
+}
+.city button.action {
+  font: 600 14px var(--font);
+  padding: 7px 12px;
+  min-height: 44px;
+  border-radius: 14px;
+}
+.city-dock {
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: min(390px, 94%);
+  padding: 9px;
+  display: grid;
+  gap: 7px;
+}
+.city-dock p {
+  font-size: 14px;
+  margin: 0;
+  color: #e5f3ff;
+}
+.city-marker {
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #fff4ab;
+  text-shadow: 0 2px 6px #391c36;
+  font: bold 44px/1 sans-serif;
+}
+.city-pad {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 98px;
+  height: 98px;
+  background: #10223988;
+  border: 2px solid white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.city-pad div {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffcf61;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .city-top {
+    top: 4px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    width: 98%;
+    padding: 0;
+    pointer-events: none;
+  }
+  .city-top button {
+    pointer-events: auto;
+    background: #102039;
+  }
+  .city-title,
+  .city-dock p {
+    display: none;
+  }
+  .city-dock {
+    display: flex;
+    bottom: 4px;
+    width: auto;
+    padding: 4px;
+  }
+  .city-dock button.primary {
+    min-width: 120px;
+  }
+}
+@media (max-width: 360px) {
+  .city-top button.action {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .city-title {
+    font-size: 16px;
+  }
+}
+.city button.city-title {
+  padding: 2px 6px;
+  min-width: 0;
+  background: #193753;
+  line-height: 1.2;
+}
+.street-map {
+  margin: auto;
+  width: min(96vw, 430px, 85dvh);
+  background: #102039;
+  color: #fff3ce;
+  text-align: center;
+  border-radius: 22px;
+  border: 1px solid #446080;
+  padding: 12px;
+}
+.street-map::backdrop {
+  background: #081528aa;
+}
+.street-map p {
+  margin: 8px;
+  font-size: 14px;
+}
+.street-plan {
+  position: relative;
+  aspect-ratio: 1;
+  background: #357769;
+  border-radius: 14px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.street-plan > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.street-plan .lane {
+  background: #a9d6d3;
+  top: 54%;
+  height: 72%;
+  width: 7%;
+}
+.street-plan .street {
+  background: #f9d59e;
+  left: 50%;
+  width: 96%;
+  height: 11%;
+  border-radius: 8px;
+  color: #513526;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: bold;
+  padding-top: 4px;
+}
+.city .street-plan button.action {
+  width: 25%;
+  padding: 2px;
+  font-size: clamp(11px, 3.3vw, 13px);
+  border: 3px solid;
+  background: #132b44;
+  line-height: 1.1;
+  transform: translate(-50%, -50%) !important;
+}
+.map-fountain {
+  left: 50%;
+  top: 43%;
+  font-size: 12px;
+  background: #156481;
+  border: 2px solid #b9f5ff;
+  padding: 6px;
+  border-radius: 20px;
+}
+.map-player {
+  width: 16px;
+  height: 16px;
+  border: 3px solid white;
+  box-shadow: 0 0 0 2px #14283e;
+  border-radius: 50%;
+  background: #ff4865;
+  pointer-events: none;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .city button.city-title {
+    display: grid;
+  }
+  .street-map {
+    padding: 5px;
+    width: min(95vw, 90dvh);
+  }
+  .street-map p,
+  .street-map strong {
+    display: none;
+  }
+  .city .street-plan button.action {
+    font-size: 11px;
+    min-height: 36px;
+  }
+  .street-plan .street {
+    font-size: 10px;
+    padding-top: 7px;
+  }
+  .street-plan {
+    aspect-ratio: 1.25;
+    margin: 0 0 4px;
+  }
+}

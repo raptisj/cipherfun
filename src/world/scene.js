@@ -99,14 +99,16 @@ export function createWorld(canvas) {
 
   // --- Render loop ---
   const frameClock = new THREE.Clock();
+  let labCamera = null;
   let frameCallback = null;
 
   renderer.setAnimationLoop(() => {
     const dt = Math.min(frameClock.getDelta(), 0.1);
-    controls.update();
-    camera.updateMatrixWorld();
+    if (!labCamera) controls.update();
+    const view = labCamera ?? camera;
+    view.updateMatrixWorld();
     if (frameCallback) frameCallback(dt);
-    renderer.render(scene, camera);
+    renderer.render(scene, view);
   });
 
   function clearRoot() {
@@ -133,6 +135,7 @@ export function createWorld(canvas) {
     controls,
     renderer,
     root,
+    setLabCamera(view) { labCamera = view; controls.enabled = !view; },
     onFrame(cb) { frameCallback = cb; },
     onPick(cb) { pickHandler = cb; },
     clearRoot,

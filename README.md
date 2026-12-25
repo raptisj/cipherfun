@@ -147,6 +147,46 @@ tests/       Node test-runner unit tests
 scripts/     headless browser smoke test (plays everything end to end)
 ```
 
+## Walking around Cipher City
+
+Open **Concept Lab** or `#city` to explore Birthday Quay, Fountain Walk and
+Lantern Lane. Four garden paths connect the streets. Tap **Map** to see
+your location and pick a destination. Drag anywhere on the
+street to walk, use WASD or the arrow keys, or tap a storefront or its name to
+walk there automatically. Inside each doorway, tap the highlighted object
+or use the action button to start. **City** returns to the street.
+Each completed story adds a decoration or character and saves a checkmark
+on this device. After all eight stories, follow **Join the party** to the
+fountain and blow out the candles. **All lessons** opens the full list at `#concepts`.
+
+The eight stops are defined in `src/concepts/district.js`. The walking controls,
+camera and route markers live in `src/concepts/city.js`. Street geometry and
+routing are shared in `src/concepts/streets.js`.
+
+## Adding a Concept Lab story
+
+The first eight lessons share a surprise party at a treehouse. Players send
+an invitation, find the cake, stamp a gift tag and count votes for a party
+badge. Then they find a prize in the Toy Depot, print tickets at the Print Shop,
+choose surprise flavors at the Candy Bar and rehearse a light show at the Light Lab.
+Each story opens independently at `#concept/1` through `#concept/8`. **Free play** skips the story and
+**Restart** replays it.
+
+For a new story, follow the examples in `src/concepts/intro.js`, `src/concepts/party.js` and `src/concepts/quay.js`.
+
+1. Use `createStage` from `story.js` for the responsive camera, touch coordinates,
+   lesson title and optional explanation. Put the interactive object in `lab.tool`.
+2. Call `createStory` with the scene builder, step names and free play reset.
+   Reuse `story-cast.js` for characters and colors. Keep location-specific
+   scenery in a separate module like `birthday.js`.
+3. Pass `{ problem, goal }` as the message for `beat(0, …)`. Write one sentence
+   explaining the story problem and one describing the player’s goal. The opening
+   shows the concept name and highlights the goal. Use later beats for short prompts, delayed
+   hints and a single main action. Keep a tap alternative for drag gestures.
+4. Return `story.mission` so updates and cleanup run on the shared game loop.
+   Check the standalone link, reduced motion, portrait and landscape layouts,
+   free play, restart and navigation in the browser.
+
 ## Known limitations
 
 - The sandbox covers message delivery; token/password experiments live in the

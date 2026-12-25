@@ -1,3 +1,6 @@
+import { Vector3 } from 'three';
+import { cityWalk } from './concepts/city.js';
+import { stops } from './concepts/district.js';
 import { Engine } from './core/engine.js';
 import { EV } from './core/events.js';
 import { createWorld, hasWebGL2 } from './world/scene.js';
@@ -155,7 +158,18 @@ function boot() {
   }
 
   // --- Concept experiences (standalone 3D encyclopedia entries) ---
-  function startConcept(num) {
+  let cityPosition = null;
+  function startCity() {
+    showMenu();
+    ensureWorld();
+    world.clearRoot();
+    mover.clear();
+    engine.reset();
+    $('start-screen').hidden = true;
+    cityPosition ??= new Vector3(stops[0].x, 0.07, 3.4);
+    mission = cityWalk(world, progress, cityPosition);
+  }
+  function startConcept(num, fromCity = false) {
     const concept = getConcept(num);
     if (!concept?.create) return;
 
@@ -179,11 +193,19 @@ function boot() {
     $('start-screen').hidden = true;
     hud.show();
     hud.bind({
-      onRestart: () => startConcept(num),
-      onMenu: () => { window.location.hash = 'concepts'; },
+      onRestart: () => startConcept(num, fromCity),
+      onMenu: () => { window.location.hash = fromCity ? 'city' : 'concepts'; },
     });
 
     mission = concept.create({
+      fromCity,
+      onStoryComplete: () => {
+        if (!progress.finishedStories.includes(num)) {
+          progress.finishedStories.push(num);
+          save();
+        }
+      },
+      onNext: () => { window.location.hash = fromCity ? 'city' : `concept/${num + 1}`; },
       engine,
       world,
       hud,
@@ -197,10 +219,17 @@ function boot() {
 
   function showLocation() {
     const hash = window.location.hash;
+    if (hash === '#city') return startCity();
+    const visit = stops.find((stop) => hash === '#city/' + stop.num);
+    if (visit) {
+      cityPosition = new Vector3(visit.x, 0.07, visit.z + 2.1);
+      startConcept(visit.num, true);
+      return;
+    }
     const match = /^#concept\/(\d+)$/.exec(hash);
     const concept = match && getConcept(Number(match[1]));
     if (concept?.create) {
-      if (currentConceptNum !== concept.num) {
+      if (currentConceptNum !== concept.num || mission?.fromCity) {
         startConcept(concept.num);
         $('mission-title').focus();
       }
@@ -359,7 +388,8 @@ function boot() {
   });
   $('btn-missions').addEventListener('click', () => showPanel('missions'));
   $('btn-missions-back').addEventListener('click', () => showPanel('main'));
-  $('btn-concepts').addEventListener('click', () => { window.location.hash = 'concepts'; });
+  $('btn-concepts').addEventListener('click', () => { window.location.hash = 'city'; });
+  $('btn-city').addEventListener('click', () => { window.location.hash = 'city'; });
   $('btn-concepts-back').addEventListener('click', () => { window.location.hash = ''; });
   $('btn-sandbox').addEventListener('click', startSandbox);
   $('btn-settings').addEventListener('click', () => showPanel('settings'));
@@ -379,6 +409,7 @@ function boot() {
   $('btn-reset-progress').addEventListener('click', () => {
     if (window.confirm('Reset all mission progress and settings? This only clears CipherFun data.')) {
       progress = resetProgress();
+      cityPosition = null;
       applySettings();
       refreshMenu();
     }

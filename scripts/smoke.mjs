@@ -329,12 +329,18 @@ await backToMenu();
 
 // ---------- Concept Lab ----------
 await clickAction('Concept Lab');
+await clickAction('Visit Post Office');
+await page.waitForURL('**/#city/1');
+await page.getByText('Send invitation', { exact: true }).waitFor();
+await page.getByRole('button', { name: 'Return to city' }).click();
+await page.waitForURL('**/#city');
+await clickAction('All lessons');
 await shot('47-concept-list');
 
 // A shared link loads the lab directly and its description fits on a phone.
 await page.setViewportSize({ width: 360, height: 640 });
-await page.goto('http://localhost:5173/#concept/3');
-await page.getByText('Concept #3 — Substitution cipher', { exact: true }).waitFor();
+await page.goto('http://localhost:5173/#concept/21');
+await page.locator('#mission-title').filter({ hasText: 'Concept #21 — Hash functions' }).waitFor();
 const preview = await page.locator('#mission-objective').evaluate((element) => ({
   height: element.clientHeight,
   fullHeight: element.scrollHeight,
@@ -345,11 +351,59 @@ if (Math.abs(preview.height - 2 * preview.lineHeight) > 1 || preview.fullHeight 
 }
 if (await page.locator('#dialogue').isVisible()) throw new Error('Concept still shows a center banner');
 await clickAction('Read full description');
-const drawer = page.getByRole('dialog', { name: 'Concept #3 — Substitution cipher' });
-await drawer.getByText('Classic newspaper cryptograms', { exact: false }).waitFor();
+const drawer = page.getByRole('dialog', { name: 'Concept #21 — Hash functions' });
+await drawer.getByText('File integrity checks', { exact: false }).waitFor();
 await page.keyboard.press('Escape');
 await drawer.waitFor({ state: 'hidden' });
+
+// Complete the second half of Birthday Quay and check the matching city doors.
+for (const [index, actions] of [
+  ['Start the hunt', 'Run robot', 'Take star'],
+  ['Try the printer', '+ Slot', '+ Slot', 'Print tickets'],
+  ['Taste test', 'Draw cherry', 'Draw mix', 'Mix', 'Pack sweets'],
+  ['Test lights', 'Replay with 42', 'Pick random colors', 'Start show'],
+].entries()) {
+  await page.goto('http://localhost:5173/#city/' + (index + 5));
+  for (const name of actions) {
+    await page.getByRole('button', { name, exact: true }).click();
+    if (name === 'Pick random colors' && await page.locator('.story-caption strong').count()) {
+      throw new Error('Light Lab instructions should have no speaker label');
+    }
+  }
+  await clickAction('Back to city');
+  await clickAction('Open city map');
+  await page.locator('.street-plan button').nth(index + 4).filter({ hasText: '✓' }).waitFor();
+  if (index < 3) await page.locator('.street-map').getByRole('button', { name: 'Close' }).click();
+}
+await page.locator('.street-plan button').nth(7).click();
+await page.waitForURL('**/#city/8');
+await clickAction('Free play');
+await page.getByLabel('Practice seed').waitFor();
+const lightRows = () => page.locator('.instrument-stage').getAttribute('aria-label');
+const originalLights = await lightRows();
+await clickAction('Increase seed');
+if ((await lightRows()) === originalLights) throw new Error('Practice seed did not change');
+await clickAction('Back to 42');
+if ((await lightRows()) !== originalLights) throw new Error('Seed 42 did not restore the practice lights');
+await clickAction('Pick random colors');
+await clickAction('Restart');
+await page.getByText('Test lights', { exact: true }).waitFor();
+await clickAction('Free play');
+await page.getByRole('button', { name: 'Back to city', exact: true }).click();
+await page.waitForURL('**/#city');
+await page.locator('.city-field').waitFor();
+
+await page.goto('http://localhost:5173/#concept/3');
+await page.getByText('Make a tag').waitFor();
 await page.reload();
+await page.locator('.room-prop').click();
+await clickAction('Diamond');
+await page.getByText('Check the key for B.', { exact: false }).waitFor();
+for (const name of ['Star', 'Heart', 'Star', 'Wrap it']) {
+  await page.getByRole('button', { name, exact: true }).click();
+}
+await page.getByText('Gift ready!').waitFor();
+await clickAction('Free play');
 await page.getByRole('textbox', { name: 'Message' }).fill('HELLO HELLO');
 const ciphertext = page.getByLabel('Ciphertext');
 const before = await ciphertext.textContent();
@@ -358,20 +412,59 @@ if (await ciphertext.textContent() === before) throw new Error('Shuffle did not 
 await clickAction('Reveal the machine design');
 await page.getByRole('button', { name: 'Hide the machine design', expanded: true }).waitFor();
 if (await page.locator('#inspector').isVisible()) throw new Error('Machine controls opened the inspector');
+await page.click('.instrument-next');
+await page.locator('.room-prop').click();
+await clickAction('Stack votes');
+await clickAction('Diamond, 2 votes');
+await clickAction('Star, 4 votes');
+await clickAction('Add two hearts');
+await clickAction('Heart, 5 votes');
+await page.getByText('Hearts win!').waitFor();
+await clickAction('Free play');
+await clickAction('Clear votes');
+await clickAction('Star, 0 votes');
+await clickAction('Heart, 0 votes');
+await page.getByText('Tie · 2 votes', { exact: false }).waitFor();
 await page.click('#btn-menu');
 await page.waitForSelector('#concept-panel:not([hidden])');
 await page.setViewportSize({ width: 1280, height: 800 });
 
-// #2 Caesar cipher: slider + brute force
-await page.locator('#concept-list a', { hasText: 'Caesar cipher' }).click();
-await page.getByRole('button', { name: 'Spy: brute-force all 26 shifts' }).waitFor();
-await page.locator('.lab input[type=range]').fill('11');
-await clickAction('Spy: brute-force all 26 shifts');
-await page.locator('.lab-hit').waitFor();
+// Both stories are standalone and retain the original experiments in free play.
+await page.locator('#concept-list a').first().click();
+for (const name of ['Send invitation', 'Rewind ↶', 'Encrypt', 'Deliver to Charlie', 'Decrypt']) {
+  await page.getByRole('button', { name, exact: true }).click();
+}
+await page.getByText('Surprise saved!', { exact: true }).waitFor();
+if (await page.locator('.instrument output').textContent() !== 'TREEHOUSE') throw new Error('Invitation lost');
+await clickAction('Free play');
+await page.locator('.instrument input').fill('HELLO');
+await page.getByRole('button', { name: 'Encrypt', exact: true }).click();
+await page.getByRole('button', { name: 'Receiver →' }).click();
+await page.getByRole('button', { name: 'Decrypt', exact: true }).click();
+await page.getByText('Unlocked!', { exact: false }).waitFor();
+if (await page.locator('.instrument output').innerText() !== 'HELLO') throw new Error('Message changed');
+await page.click('.instrument-next');
+await clickAction('Try the wheel');
+for (let i = 0; i < 3; i++) await page.getByLabel('Decrease shift').click();
+const answer = await page.locator('.pairs b:last-child').allTextContents();
+if (answer.join('') !== 'CAKE') throw new Error('Unexpected birthday clue');
+await clickAction('Open the door');
+await page.getByText('Surprise, Bob!', { exact: true }).waitFor();
+await clickAction('Free play');
+for (let i = 0; i < 3; i++) await page.getByLabel('Increase shift').click();
+const letters = await page.locator('.pairs b:last-child').allTextContents();
+if (letters.join('') !== 'KHOOR') throw new Error('Unexpected shift');
 await shot('48-concept-caesar');
-await page.click('#btn-restart'); // reset the experiment
-await page.getByRole('button', { name: 'Spy: brute-force all 26 shifts' }).waitFor();
-await page.click('#btn-menu'); // back to the concept list
+await page.click('#btn-restart');
+await page.getByRole('button', { name: 'Try the wheel' }).waitFor();
+await page.click('#btn-menu');
+
+// The eight stories above unlock the shared fountain celebration.
+await page.goto('http://localhost:5173/#city');
+await clickAction('Join the party');
+await page.getByRole('button', { name: 'Blow out candles' }).click({ timeout: 90000 });
+await page.getByText('Happy birthday, Bob! You made it happen.', { exact: true }).waitFor();
+await clickAction('All lessons');
 
 // #21 Hash functions: avalanche microscope
 await page.locator('#concept-list a', { hasText: 'Hash functions' }).click();

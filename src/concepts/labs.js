@@ -3,7 +3,7 @@
 // (rotate wheels, update boards, move actors). Logic reuses the same pure
 // modules the missions use — no duplicate implementations.
 
-import { caesar, caesarDecrypt, caesarBruteForce } from '../crypto/toy.js';
+import { caesar, caesarDecrypt } from '../crypto/toy.js';
 import { sha256Hex, truncatedSha256Bits, randomBytes, toHex, hasSubtle } from '../crypto/webcrypto.js';
 import { keyspaceSize, avgCrackSeconds, formatBig, humanDuration } from '../crypto/attack-models.js';
 import { seededRng } from '../core/rng.js';
@@ -35,48 +35,6 @@ function needsSubtle(wrap) {
   if (hasSubtle()) return false;
   wrap.append(el('p', 'model-note', 'This lab needs Web Crypto (modern browser over HTTPS or localhost).'));
   return true;
-}
-
-// --- #1/#2/#5: Caesar playground ---
-export function caesarLab({ onShift = () => {}, onBruteForce = () => {} } = {}) {
-  const wrap = panel();
-  const input = el('input');
-  input.type = 'text';
-  input.value = 'MEET AT THE OLD BRIDGE';
-  input.maxLength = 36;
-  const shift = el('input');
-  shift.type = 'range';
-  shift.min = '0';
-  shift.max = '25';
-  shift.value = '7';
-  const shiftLabel = el('label', null, 'Shift: 7');
-  shiftLabel.append(shift);
-  const out = mono();
-  const spyArea = el('div');
-  const refresh = () => {
-    shiftLabel.firstChild.textContent = `Shift: ${shift.value} `;
-    out.textContent = `ciphertext: ${caesar(input.value, Number(shift.value))}`;
-    spyArea.replaceChildren();
-    onShift(Number(shift.value));
-  };
-  input.addEventListener('input', refresh);
-  shift.addEventListener('input', refresh);
-  wrap.append(
-    labeled('Message', input),
-    shiftLabel,
-    out,
-    button('Spy: brute-force all 26 shifts', () => {
-      onBruteForce();
-      spyArea.replaceChildren(el('div', 'model-note', 'Only 26 possible keys — the spy checks every one:'));
-      for (const { shift: k, candidate } of caesarBruteForce(caesar(input.value, Number(shift.value)))) {
-        const hit = candidate === input.value;
-        spyArea.append(el('div', `lab-mono${hit ? ' lab-hit' : ''}`, `shift ${String(k).padStart(2)} → ${candidate.slice(0, 28)}${hit ? ' ← readable!' : ''}`));
-      }
-    }),
-    spyArea,
-  );
-  refresh();
-  return wrap;
 }
 
 // --- #3: Substitution cipher ---
@@ -125,44 +83,6 @@ export function substitutionLab({ onChange }) {
   panel.append(labeled('Message', input), output, randomize, design, mapping);
   shuffle();
   return { element: panel, randomize: () => randomize.click(), toggleDesign: () => design.click() };
-}
-
-// --- #4: Frequency analysis ---
-const FREQ_PLAIN = 'THE QUICK SPY SENT ANOTHER SECRET LETTER TO THE OLD TOWER BEFORE THE GATE CLOSED AND THE SOLDIERS RETURNED TO THE EASTERN BRIDGE';
-export function frequencyLab({ onReveal = () => {} } = {}) {
-  const wrap = panel();
-  const rng = seededRng(42);
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-  const pool = [...A];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const map = Object.fromEntries(A.map((c, i) => [c, pool[i]]));
-  const cipher = [...FREQ_PLAIN].map((c) => map[c] ?? c).join('');
-
-  wrap.append(el('div', 'model-note', 'Intercepted note (substitution cipher):'), mono(cipher.slice(0, 66)), mono(cipher.slice(66)));
-  const counts = {};
-  for (const c of cipher) if (/[A-Z]/.test(c)) counts[c] = (counts[c] ?? 0) + 1;
-  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const max = sorted[0][1];
-  for (const [c, n] of sorted) {
-    const row = el('div', 'lab-bar-row');
-    row.append(el('span', 'lab-mono', `${c} `));
-    const bar = el('span', 'lab-bar');
-    bar.style.width = `${(n / max) * 200}px`;
-    row.append(bar, el('span', 'model-note', ` ${n}`));
-    wrap.append(row);
-  }
-  wrap.append(
-    el('div', 'model-note', 'English letters by frequency: E T A O I N S H R D L… Match the tallest bars to E and T and the cipher starts to crumble.'),
-    button('Reveal the plaintext', (b) => {
-      b.after(mono(FREQ_PLAIN.slice(0, 66)), mono(FREQ_PLAIN.slice(66)));
-      b.remove();
-      onReveal();
-    }),
-  );
-  return wrap;
 }
 
 // --- #6: Keyspace ---
